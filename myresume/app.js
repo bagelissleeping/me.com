@@ -1,8 +1,6 @@
 (() => {
   document.documentElement.classList.add('js');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const shortViewport = matchMedia('(max-height: 700px)');
-  const staticStory = () => motion.matches || shortViewport.matches;
   const story = document.querySelector('.thread-story');
   const stage = document.querySelector('[data-story-stage]');
   const canvas = document.querySelector('#story-thread');
@@ -60,7 +58,7 @@
       if (intersection(thread[i], thread[i + 1], thread[j], thread[j + 1])) crossingPairs.push([i, j]);
     }
   }
-  const portrait = () => innerWidth <= 760 && innerHeight > 600;
+  const portrait = () => innerWidth <= 760 && innerHeight >= innerWidth;
   function ordered(u) {
     const mobile = portrait();
     const final = smooth((progress - 0.80) / 0.18);
@@ -86,7 +84,7 @@
     });
   }
   function draw(time = 0) {
-    if (!context || !width || !height || staticStory()) return;
+    if (!context || !width || !height) return;
     context.clearRect(0, 0, width, height);
     const feedbackRelease = smooth((progress - .69) / .07) * .17;
     const points = thread.map((knot, i) => {
@@ -104,8 +102,8 @@
       }
       let x = (knotX + (target[0] - knotX) * released) * width;
       let y = (knotY + (target[1] - knotY) * released) * height;
-      if (progress < .035 && i < 35) y += Math.sin(time / 700) * 2.3 * (1 - i / 35);
-      if (pointer.active) {
+      if (!motion.matches && progress < .035 && i < 35) y += Math.sin(time / 700) * 2.3 * (1 - i / 35);
+      if (!motion.matches && pointer.active) {
         const dx = pointer.x - x;
         const dy = pointer.y - y;
         const force = Math.max(0, 1 - Math.hypot(dx, dy) / 125) * .13 * (1 - released);
@@ -181,7 +179,7 @@
   }
   function update(time = 0) {
     frame = 0;
-    if (!story || staticStory()) return;
+    if (!story) return;
     const range = story.offsetHeight - stage.offsetHeight;
     const top = story.getBoundingClientRect().top;
     const header = document.querySelector('.site-header').offsetHeight;
@@ -205,26 +203,21 @@
     }
     stage.dataset.progress = progress.toFixed(3);
     draw(time);
-    if (progress < .035 && !document.hidden && top > -40) frame = requestAnimationFrame(update);
+    if (!motion.matches && progress < .035 && !document.hidden && top > -40) frame = requestAnimationFrame(update);
   }
   function schedule() {
     if (!frame) frame = requestAnimationFrame(update);
   }
   function goTo(value, behavior = 'smooth') {
     if (!story) return;
-    if (staticStory()) {
-      const target = value >= .89 ? document.querySelector('.project-map') : story;
-      target.scrollIntoView({ behavior: 'instant', block: 'start' });
-      return;
-    }
     const header = document.querySelector('.site-header').offsetHeight;
     const top = scrollY + story.getBoundingClientRect().top - header;
     scrollTo({ top: top + (story.offsetHeight - stage.offsetHeight) * value, behavior });
   }
   function setup() {
-    document.documentElement.classList.toggle('story-enhanced', Boolean(context) && !staticStory());
+    document.documentElement.classList.toggle('story-enhanced', Boolean(context));
     if (!story) return;
-    if (staticStory() || !context) {
+    if (!context) {
       stage.classList.remove('scene-projects');
       frames.forEach(item => { item.removeAttribute('aria-hidden'); item.classList.add('is-current'); });
       document.querySelector('.project-map').inert = false;
@@ -247,7 +240,6 @@
     });
     addEventListener('resize', () => { computeGeometry(); schedule(); }, { passive: true });
     motion.addEventListener('change', setup);
-    shortViewport.addEventListener('change', setup);
     document.querySelector('.project-map').addEventListener('transitionend', event => {
       if (event.propertyName === 'transform') { computeGeometry(); schedule(); }
     });

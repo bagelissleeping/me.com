@@ -2,9 +2,13 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { execFileSync } from 'child_process';
+import { createHash } from 'crypto';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUTPUT_DIR = resolve(ROOT, 'dist');
+const assetVersion = path => createHash('sha256').update(readFileSync(resolve(ROOT, 'myresume', path))).digest('hex').slice(0, 12);
+const styleVersion = assetVersion('styles.css');
+const scriptVersion = assetVersion('app.js');
 const data = JSON.parse(readFileSync(resolve(ROOT, 'assets/resume.json'), 'utf8'));
 const basics = data.facts.basics;
 const website = data.display.website;
@@ -25,7 +29,7 @@ function head(title, description, depth = 0) {
   <title>${e(title)}</title><meta name="description" content="${e(description)}">
   <meta name="theme-color" content="#f4f3ef">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23F4F3EF'/%3E%3Cpath d='M8 29C8 7 29 32 29 12S13 15 32 29' fill='none' stroke='%23325BD6' stroke-width='3'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="${prefix}styles.css"><script src="${prefix}app.js" defer></script>
+  <link rel="stylesheet" href="${prefix}styles.css?v=${styleVersion}"><script src="${prefix}app.js?v=${scriptVersion}" defer></script>
 </head>`;
 }
 

@@ -275,3 +275,51 @@ html.js:not(.story-enhanced) .story-controls { display: none; }
   .story-enhanced .project-map { display: grid; gap: 20px; }
   .story-controls, .thread-scene { display: none !important; }
 }
+
+/* Fit the thread stage to shorter windows without switching the animation off. */
+@media (max-height: 700px) and (max-width: 760px) and (orientation: portrait) {
+  .story-enhanced .story-copy { top: 54%; }
+  .story-enhanced .method-frame h2 { font-size: 26px; }
+  .story-enhanced .method-frame[data-frame='0'] h2 { font-size: 32px; }
+  .story-enhanced .method-frame p { font-size: 14px; margin-top: 10px; }
+  .story-stage.scene-projects .story-copy { top: 3%; }
+  .story-stage.scene-projects .method-frame h2 { font-size: 23px; }
+  .story-enhanced .project-map { top: 24%; bottom: 16%; }
+  .story-enhanced .project-intro { display: none; }
+  .story-enhanced .project-connection h3 { margin-block: 3px; }
+  .story-enhanced .project-stage { line-height: 1.5; }
+  .story-enhanced .project-proof { font-size: 10px; }
+}
+@media (max-height: 700px) and (min-width: 761px) {
+  .story-enhanced .method-frame h2 { font-size: 34px; }
+  .story-enhanced .method-frame[data-frame='0'] h2 { font-size: 38px; }
+  .story-enhanced .method-frame p { font-size: 15px; }
+  .story-enhanced .project-map { top: 5%; bottom: 14%; gap: 6px; }
+  .story-enhanced .project-connection h3 { font-size: 19px; margin-block: 3px; }
+  .story-enhanced .project-stage, .story-enhanced .project-intro { font-size: 11px; line-height: 1.5; }
+  .story-enhanced .project-proof { font-size: 11px; }
+}
+@media (max-height: 600px) and (max-width: 760px) and (orientation: portrait) {
+  .story-enhanced .story-copy { top: 50%; }
+  .story-enhanced .method-frame h2 { font-size: 24px; }
+  .story-enhanced .method-frame[data-frame='0'] h2 { font-size: 28px; }
+  .story-enhanced .method-frame p { font-size: 13px; margin-top: 8px; }
+  .story-stage.scene-projects .story-copy { top: 3%; }
+  .story-stage.scene-projects .thread-scene { top: 8%; height: 92%; }
+  .story-enhanced .project-connection h3 { font-size: 16px; }
+  .story-enhanced .project-proof { line-height: 1.5; }
+}
+@media (max-height: 500px) and (min-width: 500px) {
+  .story-enhanced .story-copy { top: 18%; width: 36%; }
+  .story-enhanced .method-frame h2 { font-size: 25px; }
+  .story-enhanced .method-frame[data-frame='0'] h2 { font-size: 28px; }
+  .story-enhanced .method-frame p { font-size: 13px; margin-top: 10px; }
+  .story-enhanced .project-map { left: 74%; width: 26%; top: 3%; bottom: 15%; gap: 5px; }
+  .story-enhanced .project-connection h3 { font-size: 16px; margin-block: 3px; }
+  .story-enhanced .project-stage, .story-enhanced .project-proof { font-size: 10px; line-height: 1.4; }
+  .story-enhanced .project-proof { margin-top: 0; }
+  .story-enhanced .project-intro { display: none; }
+  .story-controls { bottom: 6px; }
+  .story-next { min-height: 36px; font-size: 12px; }
+  .story-position { font-size: 11px; }
+}
