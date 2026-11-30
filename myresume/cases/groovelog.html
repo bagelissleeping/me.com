@@ -1,27 +1,18 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GrooveLog 舞蹈记录小程序｜张慧</title>
-  <meta name="description" content="从自己的练舞需求出发，课程、feeling与不同舞室的课卡分散记录，难以同时管理余次、到期日和练舞回顾。">
-  <meta name="theme-color" content="#F4F3EF">
+<html lang="zh-CN"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GrooveLog 舞蹈记录小程序｜张慧</title><meta name="description" content="练过的课、老师与舞室、不同课卡的余次和到期日，原本分散记录。每次想回看练舞状态，都需要重新整理，于是我开始做 GrooveLog。">
+  <meta name="theme-color" content="#f4f3ef">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23F4F3EF'/%3E%3Cpath d='M8 29C8 7 29 32 29 12S13 15 32 29' fill='none' stroke='%23325BD6' stroke-width='3'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="../styles.css">
-  <script src="../app.js" defer></script>
+  <link rel="stylesheet" href="../styles.css"><script src="../app.js" defer></script>
 </head>
 <body class="case-page"><a class="skip-link" href="#main">跳到正文</a>
-<header class="site-header"><div class="page-width">
-  <a class="brand-name" href="../" aria-label="张慧，回到首页">张慧<span class="brand-role">AI 产品经理</span></a>
-  <nav class="site-nav" aria-label="主导航"><a href="../#projects">看项目</a><a href="../#contact">联系</a></nav>
-  <div class="header-actions"><a class="text-link" href="../../PDF/resume-v2-pm.pdf" download="张慧_AI产品经理_简历.pdf">下载简历<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
+<header class="site-header"><div class="page-width header-inner">
+  <a class="brand-name" href="../" aria-label="张慧，首页">张慧<span>AI 产品经理</span></a>
+  <nav class="site-nav" aria-label="主导航"><a href="../#projects">看项目</a><a href="../#contact">联系</a><a class="resume-link" href="../../PDF/resume-v2-pm.pdf" download="张慧_AI产品经理_简历.pdf">下载简历<span class="arrow" aria-hidden="true">↗</span></a></nav>
 </div></header>
 <main class="page-width" id="main">
-  <div class="case-breadcrumb"><a href="../#personal">其他尝试</a><span>/ GrooveLog</span></div>
-  <header class="case-header"><h1><span class="case-title-part">GrooveLog </span><span class="case-title-part">舞蹈记录小程序</span></h1><p class="case-question">练过的课、用过的卡，如何放进同一份记录？</p><p class="case-meta">独立产品设计与开发 · 个人项目 · MVP已完成</p><p class="case-intro">独立完成产品定义、交互与视觉设计、数据结构、微信小程序及云函数开发，并制作互动产品介绍站。</p></header>
+  <header class="case-opening"><p class="project-meta"><span>GrooveLog</span><span>个人项目</span></p><h1>把分散的练舞记录，放回同一份档案。</h1><p class="case-context">练过的课、老师与舞室、不同课卡的余次和到期日，原本分散记录。每次想回看练舞状态，都需要重新整理，于是我开始做 GrooveLog。</p><div class="case-scope"><span>独立产品设计与开发</span></div></header>
+  <section class="case-section" id="groovelog-decision"><div class="reading-width"><h2>先让一节课能被轻松记下来</h2><p>我围绕“课后快速记录、之后持续回看”定义 MVP，先打通记课、自动匹配课卡与进入档案的主路径，把社区等非必要功能留在范围之外。</p></div></section><section class="case-section" id="groovelog-solution"><div class="reading-width"><h2>一条课程记录，连接课卡与回顾</h2><p>课程记录连接舞室、老师、舞种、feeling 与课卡；个人字典支持复用，日历和月度／年度统计用于回看。我完成微信小程序、grooveApi 云函数与云数据库实现，并按微信用户身份隔离数据。</p></div><ol class="workflow"><li><strong>记下一节课</strong><span>关联舞室、老师与课程信息</span></li><li><strong>匹配课卡</strong><span>记录使用与剩余次数</span></li><li><strong>进入舞蹈档案</strong><span>按日历、月份与年度回看</span></li></ol></section><section class="case-section" id="groovelog-evaluation"><div class="reading-width"><h2>MVP 已完成</h2><p>目前覆盖课程记录、课卡管理、个人字典和练舞回顾。视觉沿用街舞剪贴簿的方向，用牛仔、唱片与缝线表达个人风格，操作层保持清楚的记录路径。</p></div><a class="external-project" href="https://groovelog-dance-log.bagelzz896.chatgpt.site" target="_blank" rel="noopener">GrooveLog 互动介绍站<span class="arrow" aria-hidden="true">↗</span></a></section>
 
-  <div class="case-content"><section class="layer"><h2>起因</h2><p>从自己的练舞需求出发，课程、feeling与不同舞室的课卡分散记录，难以同时管理余次、到期日和练舞回顾。</p></section><section class="layer" id="groovelog-decision"><h2>MVP取舍</h2><p>围绕“课后快速记下、之后能持续回看”，先完成记课、自动匹配课卡和档案主路径，舍弃社区等非必要范围。</p></section><section class="layer" id="groovelog-solution"><h2>产品方案</h2><p>用课程记录连接舞室、老师、舞种、feeling与课卡，支持个人字典、日历回看和月度／年度统计；所有操作经云函数，并按微信用户身份隔离数据。</p></section><section class="layer" id="groovelog-evaluation"><h2>当前成果</h2><p>MVP已完成，并制作互动介绍站说明产品概念、功能和视觉语言。介绍站中的统计为演示数据，不作为真实用户规模或运营成果。</p></section><details class="case-detail-expand"><summary>展开实施细节</summary><ul><li>明确“课后快速记下、之后能持续回看”的核心任务，主动舍弃社区等非必要范围。</li><li>用“记课—自动匹配卡片—进入档案”的主路径，串联课程记录、卡包和个人字典。</li><li>支持日历回看、月度与年度统计，让单次记录积累为可回看的个人舞蹈档案。</li><li>完成微信小程序、grooveApi云函数和云数据库实现，按微信用户身份隔离个人卡包、字典与课程记录。</li><li>建立90年代街舞剪贴簿的视觉方向，用牛仔、唱片和缝线形成辨识度，同时保持操作层的信息层级与记课效率。</li></ul></details><a class="detail-link" href="https://groovelog-dance-log.bagelzz896.chatgpt.site" target="_blank" rel="noopener noreferrer">打开 GrooveLog 互动介绍站<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
-  <div class="case-back case-actions"><a class="primary-link" href="../#personal">回到其他尝试<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a class="text-link" href="../#contact">联系我<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
-</main><footer class="site-footer page-width"><p>张慧 · 抽丝剥茧，理清问题。</p><a href="../#projects">回到案例总览<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><span>更新于 2026-11-30</span></footer>
-</body>
-</html>
+</main><footer class="site-footer page-width"><span>张慧</span><span>ToB AI 产品</span></footer></body></html>
