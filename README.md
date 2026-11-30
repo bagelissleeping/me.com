@@ -27,7 +27,7 @@ python -m http.server 8000 --directory dist
 
 车险、寿险展业项目的交互展示分别位于 `/myresume/cases/car-insurance-service.html#prototype` 和 `/myresume/cases/life-insurance-sales.html#prototype`。首页每个项目只保留一个标题链接。详情页在对应的设计说明下直接加载站内 HTML 原型，无需点击启动即可操作；放大与收起复用同一个 iframe，保留当前输入和操作状态。“更多”中提供独立打开与重置功能；重置会清除本次演示操作。手机端保留桌面原型布局，可在原型区域横向滑动。
 
-原型源文件放在 `myresume/prototypes/<项目 ID>/index.html`，仅追加 `../bridge.js`，并通过 `data-navigate` 指定原型已有的导航函数，用于同步模块导航、重置及 Esc 收起。首页配图来自原型的真实截图，存放在 `myresume/assets/prototypes/`。`assets/resume.json` 的 `display.website.prototypes` 配置模块入口。原型内容和网站事实数据分别维护；修改后运行站点构建即可复制到 `dist/`。
+原型源文件放在 `myresume/prototypes/<项目 ID>/index.html`，仅追加 `../bridge.js`，并通过 `data-navigate` 指定原型已有的导航函数，用于同步模块导航、重置及 Esc 收起。原型真实截图存放在 `myresume/assets/prototypes/`。`assets/resume.json` 的 `display.website.prototypes` 配置模块入口。原型内容和网站事实数据分别维护；修改后运行站点构建即可复制到 `dist/`。
 
 请通过 HTTP 静态服务验证完整网站。聊天附件预览器对内嵌页面的限制与实际网页不同，不再用含 Blob iframe 的单文件作为验收版本。
 
@@ -57,7 +57,7 @@ node scripts/export-pdf.mjs v2-pm
 node scripts/build-site.mjs
 ```
 
-这一步会同时重建 `myresume/index.html`、四个案例页和 `v2-pm/index.html`，再复制到 `dist/`。首页从个人定位直接进入三个职业项目，随后是 GrooveLog 与联系方式。页面自然滚动，不设置粘性叙事舞台或强制滚动进度；正文和案例链接无需 JavaScript 即可阅读和使用。脚本只负责原型模块导航、放大、收起与重置。
+这一步会同时重建 `myresume/index.html`、四个案例页和 `v2-pm/index.html`，再复制到 `dist/`。首页保留抽丝剥茧动画：同一根线随滚动逐步解开，经过四个工作阶段后连接三个职业项目和 GrooveLog；“看项目”导航可直接跳到终点。减少动态、视口高度不超过 700px 或关闭 JavaScript 时，按顺序显示文字与项目。详情页保留项目叙事，原型无需启动即可交互。
 
 不要手动维护生成 HTML 中的职业事实。改数据后重新构建，避免首页与详情失步。发布目录不复制项目规范、开发文档、源码脚本或开发用截图，也不删除已有 `dist/` 内容；当前构建按明确的文件清单覆盖对应发布文件，并包含两个交互原型及其封面。
 
@@ -85,7 +85,8 @@ node scripts/build-site.mjs
 ## 维护原则
 
 - 简历事实以 `assets/resume.json` 为准
-- 首页以具体项目中的判断和证据体现能力；详情按真实项目过程展开，避免重复堆放职责、摘要与总结
+- 保留首页抽丝剥茧的连续动画设计；内容优化不能擅自删除该设计
+- 首页沿理开的线连接项目判断与证据；详情按真实项目过程展开，避免重复堆放职责、摘要与总结
 - 原型直接可操作，不添加启动遮罩；同一项目只保留必要的导航与工具入口
 - 网站、PDF、版本页尽量保持同一份事实口径
 - 外链和相对路径以 GitHub Pages 环境可直接打开为准

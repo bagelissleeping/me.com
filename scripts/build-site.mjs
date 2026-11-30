@@ -48,38 +48,39 @@ function projectMeta(project) {
   return `<p class="project-meta"><span>${e(project.shortName)}</span><span>${e(project.status)}</span></p>`;
 }
 
-function projectTitle(project) {
-  return `<h2><a class="case-link" href="${projectHref(project)}" aria-label="${e(project.shortName)}：${e(storyFor(project).headline)}">${e(storyFor(project).headline)}${arrow}</a></h2>`;
-}
-
-function screenshot(project, depth = 0, eager = false) {
-  const prototype = website.prototypes[project.id];
-  return `<figure class="product-image"><img src="${depth ? '../' : './'}assets/prototypes/${project.id}.png" width="1440" height="900" alt="${e(prototype.alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}></figure>`;
-}
-
 function homePage() {
-  const [car, compliance, life] = projects;
-  const personal = personalProjects[0];
-  return `${head(`${basics.name}｜ToB AI 产品经理`, website.heroSummary)}
+  const methods = [
+    ['看清问题', '先看问题发生在哪一步。', '把业务场景、流程与规则梳理清楚。'],
+    ['划清边界', '分清 AI 做什么，哪些判断留给人。', '服务分层，关键判断保留人工确认。'],
+    ['形成流程', '把判断变成能执行的流程。', '把规则落到意图路由、SOP 与 Workflow。'],
+    ['评测迭代', '用 Bad Case 和复测修正方案。', '业务归因、Prompt 调试，再看评测结果。']
+  ];
+  const connections = allProjects.map(project => {
+    const personal = personalProjects.includes(project);
+    const proof = project.id === 'car-insurance-service'
+      ? `<span class="project-proof">质检准确率 <strong>${e(project.metrics[1].value)}</strong></span>`
+      : project.id === 'compliance-agent'
+        ? `<span class="project-proof">4 轮调优 <strong>${e(project.metrics[2].value)}</strong></span>`
+        : '';
+    return `<a class="project-connection${personal ? ' personal-connection' : ''}" id="${personal ? 'personal' : project.id}" href="${projectHref(project)}" data-project-link><span class="project-stage">${e(project.status)}${personal ? ' · 工作之外' : ''}</span><h3>${e(project.shortName)}${arrow}</h3><span class="project-intro">${e(storyFor(project).headline)}</span>${proof}</a>`;
+  }).join('');
+  return `${head(`${basics.name}｜AI 产品经理 · 抽丝剥茧`, website.heroSummary)}
 <body class="home-page">${header()}
-<main id="main" class="page-width">
-  <section class="opening" id="opening"><h1>做toB AI产品，<br>先沉入业务场景。</h1><p>从保险业务走向 AI 产品，<br>我的工作落在规则梳理、产品设计与效果验证里。</p></section>
-  <div id="projects" class="projects" aria-label="工作项目">
-    <article class="project-feature" id="${car.id}">
-      <div class="project-copy">${projectMeta(car)}${projectTitle(car)}<p class="project-summary">${e(storyFor(car).summary)}</p><p class="project-proof">质检准确率 <strong>${e(car.metrics[1].value)}</strong></p></div>
-      ${screenshot(car, 0, true)}
-    </article>
-    <article class="project-rule" id="${compliance.id}">
-      <div class="project-copy">${projectMeta(compliance)}${projectTitle(compliance)}<p class="project-summary">${e(storyFor(compliance).summary)}</p><p class="project-proof">4 轮 Prompt 调优，审查准确率 <strong>${e(compliance.metrics[2].value)}</strong></p></div>
-      <div class="rule-excerpt" aria-label="审查方案的结构"><p class="excerpt-title">一条规则，形成一份审查方案</p><dl><div><dt>审查什么</dt><dd>审查目标与风险定位</dd></div><div><dt>如何判断</dt><dd>风险分级与判定依据</dd></div><div><dt>怎样处理</dt><dd>修改建议与复检报告</dd></div></dl><p class="excerpt-note">关键风险分级保留人工确认。</p></div>
-    </article>
-    <article class="project-system" id="${life.id}">
-      <div class="project-copy">${projectMeta(life)}${projectTitle(life)}<p class="project-summary">${e(storyFor(life).summary)}</p></div>
-      ${screenshot(life)}
-    </article>
-  </div>
-  <section class="personal-story" id="personal"><p class="project-meta">工作之外</p><h2><a class="case-link" href="${projectHref(personal)}">GrooveLog，给自己做的练舞记录。${arrow}</a></h2><p>${e(storyFor(personal).summary)}</p></section>
-  <section id="contact" class="contact-section"><h2>聊聊具体的产品问题。</h2><a class="contact-email" href="mailto:${e(basics.email)}">${e(basics.email)}${arrow}</a></section>
+<main id="main"><h1 class="visually-hidden">做toB AI产品，先沉入业务场景。</h1>
+  <section class="thread-story" id="opening" aria-label="随线团逐渐理清产品工作方法">
+    <div class="story-stage page-width" data-story-stage>
+      <div class="story-copy">
+        <section class="method-frame is-current" data-frame="0"><h2>做toB AI产品，<br>先沉入业务场景。</h2><p>往下滑，看看我怎样把业务问题<br class="desktop-break">理成产品方案。</p></section>
+        ${methods.map((method, index) => `<section class="method-frame" data-frame="${index + 1}"><h2>${e(method[1])}</h2><p>${e(method[2])}</p></section>`).join('')}
+        <section class="method-frame" data-frame="5"><h2 id="projects-title">这套方法，<br>用在这些项目里。</h2></section>
+      </div>
+      <div class="thread-scene"><canvas id="story-thread" aria-hidden="true"></canvas><div class="method-trail" aria-hidden="true">${methods.map((method, index) => `<span class="method-marker" data-marker="${index}">${e(method[0])}</span>`).join('')}</div></div>
+      <div class="project-map" id="projects" aria-labelledby="projects-title" style="--project-count: ${allProjects.length}">${connections}</div>
+      <div class="story-controls"><button type="button" class="story-next" data-story-next>拉开这根线${arrow}</button><span class="story-position" data-story-position>从这里开始</span></div>
+      <p class="visually-hidden" role="status" data-story-status></p>
+    </div>
+  </section>
+  <section id="contact" class="contact-section page-width"><h2>聊聊具体的产品问题。</h2><a class="contact-email" href="mailto:${e(basics.email)}">${e(basics.email)}${arrow}</a></section>
 </main>${footer()}</body></html>`;
 }
 
