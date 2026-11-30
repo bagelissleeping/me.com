@@ -1,6 +1,8 @@
 (() => {
   document.documentElement.classList.add('js');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const shortViewport = matchMedia('(max-height: 700px)');
+  const staticStory = () => motion.matches || shortViewport.matches;
   const story = document.querySelector('.thread-story');
   const stage = document.querySelector('[data-story-stage]');
   const canvas = document.querySelector('#story-thread');
@@ -84,7 +86,7 @@
     });
   }
   function draw(time = 0) {
-    if (!context || !width || !height || motion.matches) return;
+    if (!context || !width || !height || staticStory()) return;
     context.clearRect(0, 0, width, height);
     const feedbackRelease = smooth((progress - .69) / .07) * .17;
     const points = thread.map((knot, i) => {
@@ -159,13 +161,14 @@
       const last = points[points.length - 1];
       endpoints.forEach(([x,y], index) => {
         context.save();
-        context.globalAlpha = connection * (index === 2 ? .55 : 1);
+        const personal = projectLinks[index].classList.contains('personal-connection');
+        context.globalAlpha = connection * (personal ? .55 : 1);
         const controlX = Math.max(last[0] + 45, x - 50);
         context.beginPath();
         context.moveTo(last[0], last[1]);
         context.bezierCurveTo(controlX, last[1], controlX - 16, y, x, y);
         context.strokeStyle = '#325bd6';
-        context.lineWidth = index === 2 ? 1.4 : 1.8;
+        context.lineWidth = personal ? 1.4 : 1.8;
         context.stroke();
         context.beginPath();
         context.arc(x, y, 4.5, 0, Math.PI * 2);
@@ -178,7 +181,7 @@
   }
   function update(time = 0) {
     frame = 0;
-    if (!story || motion.matches) return;
+    if (!story || staticStory()) return;
     const range = story.offsetHeight - stage.offsetHeight;
     const top = story.getBoundingClientRect().top;
     const header = document.querySelector('.site-header').offsetHeight;
@@ -194,7 +197,7 @@
       stage.classList.toggle('scene-projects', index === 5);
       const projectsVisible = index === 5;
       document.querySelector('.project-map').setAttribute('aria-hidden', String(!projectsVisible));
-      projectLinks.forEach(link => link.tabIndex = projectsVisible ? 0 : -1);
+      document.querySelector('.project-map').inert = !projectsVisible;
       status.textContent = frames[index].querySelector('h2').textContent;
       position.textContent = index === 0 ? '从这里开始' : index === 5 ? '线理清了，看看项目' : ['看清问题','划清边界','形成流程','评测迭代'][index - 1];
       next.innerHTML = (index === 5 ? '再理一次' : index === 4 ? '继续看项目' : '继续拉开') + '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>';
@@ -209,7 +212,7 @@
   }
   function goTo(value, behavior = 'smooth') {
     if (!story) return;
-    if (motion.matches) {
+    if (staticStory()) {
       const target = value >= .89 ? document.querySelector('.project-map') : story;
       target.scrollIntoView({ behavior: 'instant', block: 'start' });
       return;
@@ -219,11 +222,11 @@
     scrollTo({ top: top + (story.offsetHeight - stage.offsetHeight) * value, behavior });
   }
   function setup() {
-    document.documentElement.classList.toggle('story-enhanced', Boolean(context) && !motion.matches);
+    document.documentElement.classList.toggle('story-enhanced', Boolean(context) && !staticStory());
     if (!story) return;
-    if (motion.matches || !context) {
+    if (staticStory() || !context) {
       frames.forEach(item => { item.removeAttribute('aria-hidden'); item.classList.add('is-current'); });
-      projectLinks.forEach(link => { link.tabIndex = 0; });
+      document.querySelector('.project-map').inert = false;
       document.querySelector('.project-map').removeAttribute('aria-hidden');
       next.hidden = true;
       return;
@@ -243,6 +246,7 @@
     });
     addEventListener('resize', () => { computeGeometry(); schedule(); }, { passive: true });
     motion.addEventListener('change', setup);
+    shortViewport.addEventListener('change', setup);
     canvas.addEventListener('pointermove', event => {
       const box = canvas.getBoundingClientRect();
       pointer.x = event.clientX - box.left;
@@ -253,7 +257,7 @@
     canvas.addEventListener('pointerleave', () => { pointer.active = false; schedule(); });
     next.addEventListener('click', () => goTo(current === 5 ? 0 : [.16,.36,.56,.76,1][current], motion.matches ? 'instant' : 'smooth'));
     const restore = () => {
-      if (['#projects','#personal','#car-insurance-service','#compliance-agent'].includes(location.hash)) goTo(1, 'instant');
+      if (location.hash === '#projects' || projectLinks.some(link => '#' + link.id === location.hash)) goTo(1, 'instant');
       else if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
         try { const saved = JSON.parse(sessionStorage.getItem('zh-thread-progress')); if (saved) goTo(saved.progress, 'instant'); } catch {}
       }
@@ -274,7 +278,7 @@
     if (!target) return;
     event.preventDefault();
     history.pushState(null, '', hash);
-    if (story && ['#projects','#personal','#car-insurance-service','#compliance-agent'].includes(hash)) goTo(1);
+    if (story && (hash === '#projects' || projectLinks.some(link => '#' + link.id === hash))) goTo(1);
     else {
       const header = document.querySelector('.site-header').offsetHeight;
       scrollTo({ top: scrollY + target.getBoundingClientRect().top - header - 18, behavior: motion.matches ? 'instant' : 'smooth' });
@@ -283,6 +287,84 @@
   addEventListener('hashchange', () => {
     if (story && ['#projects','#personal'].includes(location.hash)) goTo(1, 'instant');
   });
+  document.querySelectorAll('[data-prototype]').forEach(section => {
+    const player = section.querySelector('[data-prototype-player]');
+    const frame = section.querySelector('[data-prototype-frame]');
+    const viewport = section.querySelector('[data-prototype-viewport]');
+    const poster = section.querySelector('[data-prototype-poster]');
+    const loading = section.querySelector('[data-prototype-loading]');
+    const expand = section.querySelector('[data-prototype-expand]');
+    const close = section.querySelector('[data-prototype-close]');
+    const reset = section.querySelector('[data-prototype-reset]');
+    const open = section.querySelector('[data-prototype-open]');
+    const choices = [...section.querySelectorAll('[data-prototype-route]')];
+    const guide = section.querySelector('[data-prototype-guide]');
+    const guides = Object.fromEntries(choices.map(button => [button.dataset.prototypeRoute, button.dataset.prototypeGuideText]));
+    let started = false;
+    let loaded = false;
+    let selected = choices[0].dataset.prototypeRoute;
+    let returnFocus;
+
+    function select(key) {
+      selected = key;
+      choices.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.prototypeRoute === key)));
+      guide.textContent = guides[key] || '可以继续使用原型左侧导航切换模块，或查看页面内的交互。';
+      open.href = section.dataset.source + '#' + key;
+    }
+    function navigate() {
+      frame.contentWindow.postMessage({ type: 'prototype:navigate', route: selected }, '*');
+    }
+    function start(key = selected) {
+      const changed = key !== selected;
+      select(key);
+      if (started) { if (loaded && changed) navigate(); return; }
+      started = true;
+      poster.hidden = true;
+      viewport.hidden = false;
+      loading.hidden = false;
+      reset.hidden = false;
+      frame.src = section.dataset.source + '#' + selected;
+    }
+    function collapse() {
+      if (!player.matches(':modal')) return;
+      player.close();
+      player.show();
+      document.body.classList.remove('prototype-modal-open');
+      expand.hidden = false;
+      close.hidden = true;
+      returnFocus.focus({ preventScroll: true });
+    }
+    frame.addEventListener('load', () => {
+      loaded = true;
+      loading.hidden = true;
+      navigate();
+    });
+    section.querySelector('[data-prototype-start]').addEventListener('click', () => start());
+    choices.forEach(button => button.addEventListener('click', () => start(button.dataset.prototypeRoute)));
+    expand.addEventListener('click', () => {
+      returnFocus = expand;
+      player.close();
+      player.showModal();
+      document.body.classList.add('prototype-modal-open');
+      expand.hidden = true;
+      close.hidden = false;
+      close.focus();
+      start();
+    });
+    close.addEventListener('click', collapse);
+    player.addEventListener('cancel', event => { event.preventDefault(); collapse(); });
+    reset.addEventListener('click', () => {
+      loaded = false;
+      loading.hidden = false;
+      frame.contentWindow.postMessage({ type: 'prototype:reset' }, '*');
+    });
+    addEventListener('message', event => {
+      if (event.source !== frame.contentWindow) return;
+      if (event.data.type === 'prototype:route') select(event.data.route);
+      if (event.data.type === 'prototype:escape') collapse();
+    });
+  });
+
   document.querySelectorAll('[data-route-demo]').forEach(demo => {
     const buttons = [...demo.querySelectorAll('[data-route-option]')];
     const output = demo.querySelector('[data-route-output]');

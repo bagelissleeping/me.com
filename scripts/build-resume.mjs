@@ -102,7 +102,7 @@ function renderPage(data) {
   const experiences = (data.facts.experiences || []).map(renderExperience).join('');
 
   const projectsById = new Map((data.facts.projects || []).map(project => [project.id, project]));
-  const orderedProjects = (data.display?.website?.projectOrder || (data.facts.projects || []).map(project => project.id))
+  const orderedProjects = data.display.pdf.projectOrder
     .map(id => projectsById.get(id))
     .filter(Boolean);
   const projects = orderedProjects.map(renderProject).join('');

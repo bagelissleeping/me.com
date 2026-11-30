@@ -90,7 +90,13 @@ function homePage() {
     ['形成流程', '把判断变成能执行的流程。', '把规则落到意图路由、SOP 与 Workflow。'],
     ['评测迭代', '用 Bad Case 和复测修正方案。', '业务归因、Prompt 调试，再看评测结果。']
   ];
-  const connections = [...projects, ...personalProjects].map((project, index) => `<a class="project-connection${index === 2 ? ' personal-connection' : ''}" id="${index === 2 ? 'personal' : e(project.id)}" href="${e(projectHref(project))}" data-project-link><span class="project-stage">${e(project.status)}${index === 2 ? ' · 工作之外' : ''}</span><h3>${e(project.shortName || project.name)}</h3><span class="project-intro">${e(project.question)}</span><span class="project-open">查看项目${arrow}</span></a>`).join('');
+  const connections = [...projects, ...personalProjects].map(project => {
+    const personal = personalProjectsById.has(project.id);
+    const prototype = website.prototypes[project.id];
+    const summary = `<span class="project-stage">${e(project.status)}${personal ? ' · 工作之外' : ''}</span><h3>${e(project.shortName || project.name)}</h3><span class="project-intro">${e(project.question)}</span>`;
+    if (prototype) return `<article class="project-connection" id="${e(project.id)}" data-project-link><a class="project-summary" href="${e(projectHref(project))}">${summary}</a><div class="project-entry-actions"><a class="project-open" href="${e(projectHref(project))}">查看项目${arrow}</a><a class="prototype-entry" href="${e(projectHref(project))}#prototype"><img src="./assets/prototypes/${e(project.id)}.png" width="1440" height="900" loading="lazy" alt=""><span>体验原型</span></a></div></article>`;
+    return `<a class="project-connection${personal ? ' personal-connection' : ''}" id="${personal ? 'personal' : e(project.id)}" href="${e(projectHref(project))}" data-project-link>${summary}<span class="project-open">查看项目${arrow}</span></a>`;
+  }).join('');
   return `${head(`${basics.name}｜AI 产品经理 · 抽丝剥茧`, website.heroSummary)}
 <body class="home-page">${header()}
 <main id="main"><h1 class="visually-hidden">${e(website.heroHeadline)}</h1>
@@ -102,7 +108,7 @@ function homePage() {
         <section class="method-frame" data-frame="5"><h2 id="projects-title">这套方法，<br>用在这些项目里。</h2><p>沿着理开的线，继续看。</p></section>
       </div>
       <div class="thread-scene"><canvas id="story-thread" aria-hidden="true"></canvas><div class="method-trail" aria-hidden="true">${methods.map((method, index) => `<span class="method-marker" data-marker="${index}">${e(method[0])}</span>`).join('')}</div></div>
-      <div class="project-map" id="projects" aria-labelledby="projects-title">${connections}</div>
+      <div class="project-map" id="projects" aria-labelledby="projects-title" style="--project-count: ${projects.length + personalProjects.length}">${connections}</div>
       <div class="story-controls js-only"><button type="button" class="story-next" data-story-next>拉开这根线${arrow}</button><span class="story-position" data-story-position>从这里开始</span></div>
       <p class="visually-hidden" role="status" data-story-status></p>
     </div>
@@ -111,6 +117,27 @@ function homePage() {
 </main>${footer()}
 </body>
 </html>`;
+}
+
+function prototypeShowcase(project) {
+  const prototype = website.prototypes[project.id];
+  const source = `../prototypes/${project.id}/index.html`;
+  return `<section class="prototype-section" id="prototype" aria-labelledby="prototype-title" data-prototype data-source="${e(source)}">
+    <div class="prototype-heading"><div><p class="prototype-eyebrow">交互原型</p><h2 id="prototype-title">从页面里，看产品逻辑。</h2></div><span class="prototype-badge">脱敏演示</span></div>
+    <p class="prototype-intro">${e(prototype.intro)}</p>
+    <div class="prototype-shell">
+      <dialog open class="prototype-player" data-prototype-player aria-label="${e(prototype.name)}交互原型">
+        <div class="prototype-toolbar"><span class="prototype-player-title">${e(prototype.name)}</span><div class="prototype-tools"><button type="button" data-prototype-reset hidden>重新开始</button><a class="prototype-open" href="${e(source)}#${e(prototype.modules[0].id)}" target="_blank" rel="noopener" data-prototype-open>独立打开</a><button type="button" class="prototype-expand js-only" data-prototype-expand aria-haspopup="dialog">放大体验</button><button type="button" class="prototype-close" data-prototype-close hidden autofocus>返回项目</button></div></div>
+        <div class="prototype-module-bar js-only" role="group" aria-label="选择原型模块">${prototype.modules.map((module, index) => `<button type="button" data-prototype-route="${e(module.id)}" data-prototype-guide-text="${e(module.guide)}" aria-pressed="${index === 0}">${e(module.label)}</button>`).join('')}</div>
+        <div class="prototype-canvas" data-prototype-canvas>
+          <div class="prototype-poster" data-prototype-poster><img src="../assets/prototypes/${e(project.id)}.png" alt="${e(prototype.alt)}" width="1440" height="900" loading="lazy"><div class="prototype-launch"><span>${prototype.modules.map(module => e(module.label)).join(' · ')}</span><button type="button" class="prototype-start js-only" data-prototype-start>开始体验</button><noscript><a href="${e(source)}">打开交互原型</a></noscript></div></div>
+          <div class="prototype-viewport" data-prototype-viewport hidden><iframe data-prototype-frame title="${e(prototype.name)}可交互原型" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-modals"></iframe></div>
+          <p class="prototype-loading" data-prototype-loading role="status" hidden>正在打开原型…</p>
+        </div>
+        <div class="prototype-caption"><p data-prototype-guide>${e(prototype.modules[0].guide)}</p><span class="prototype-pan-hint">桌面端原型，可横向滑动查看完整界面。</span></div>
+      </dialog>
+    </div>
+  </section>`;
 }
 
 function casePage(project, personal = false) {
@@ -122,8 +149,8 @@ function casePage(project, personal = false) {
 <body class="case-page">${header(1)}
 <main class="page-width" id="main">
   <div class="case-breadcrumb"><a href="../#${personal ? 'personal' : 'projects'}">${personal ? '其他尝试' : '职业项目'}</a><span>/ ${e(project.shortName || project.name)}</span></div>
-  <header class="case-header"><h1>${caseTitle}</h1><p class="case-question">${e(project.question)}</p><p class="case-meta">${e(project.period?.display)}${project.period?.display ? ' · ' : ''}${e(project.role)} · ${e(project.status)}${personal ? ` · ${e(project.stage)}` : ''}</p><p class="case-intro">${e(project.responsibility)}</p></header>
-  ${project.metrics?.length ? `<section class="case-facts" aria-label="项目成果">${metrics(project)}</section>` : ''}
+  <header class="case-header"><h1>${caseTitle}</h1><p class="case-question">${e(project.question)}</p><p class="case-meta">${e(project.period?.display)}${project.period?.display ? ' · ' : ''}${e(project.role)} · ${e(project.status)}${personal ? ` · ${e(project.stage)}` : ''}</p><p class="case-intro">${e(project.responsibility)}</p>${website.prototypes[project.id] ? '<a class="prototype-jump" href="#prototype">体验交互原型</a>' : ''}</header>
+  ${project.metrics?.length ? `<section class="case-facts" aria-label="项目成果">${metrics(project)}</section>` : ''}${website.prototypes[project.id] ? '\n  ' + prototypeShowcase(project) : ''}
   <div class="case-content"><section class="layer"><h2>${personal ? '起因' : '项目背景'}</h2><p>${e(project.background)}</p></section>${layers(project, project.id === 'car-insurance-service', true, personal ? ['decision', 'solution', 'evaluation'] : ['decision', 'solution'])}<details class="case-detail-expand"><summary>展开实施细节</summary><ul>${(project.highlights || []).map(item => `<li>${e(item)}</li>`).join('')}</ul></details>${personal && project.externalHref ? `<a class="detail-link" href="${e(project.externalHref)}" target="_blank" rel="noopener noreferrer">打开 GrooveLog 互动介绍站${arrow}</a>` : ''}</div>
   <div class="case-back case-actions"><a class="primary-link" href="../#${personal ? 'personal' : 'projects'}">回到${personal ? '其他尝试' : '案例总览'}${arrow}</a><a class="text-link" href="../#contact">联系我${arrow}</a></div>
 </main>${footer(1)}
@@ -148,7 +175,7 @@ function main() {
   write(resolve(ROOT, 'myresume/index.html'), homePage());
   [...projects, ...personalProjects].forEach(project => write(resolve(ROOT, 'myresume/cases', `${project.id}.html`), casePage(project, personalProjectsById.has(project.id))));
   execFileSync(process.execPath, [resolve(ROOT, 'scripts/build-resume.mjs'), 'v2-pm'], { stdio: 'inherit' });
-  const publishFiles = ['index.html', 'assets/resume.json', 'PDF/resume-v2-pm.pdf', 'myresume/index.html', 'myresume/app.js', 'myresume/styles.css', 'v2-pm/index.html', 'v2-pm/styles.css', 'v2-pm/script.js', 'v2-pm/smart-print.js', ...[...projects, ...personalProjects].map(project => `myresume/cases/${project.id}.html`)];
+  const publishFiles = ['index.html', 'assets/resume.json', 'PDF/resume-v2-pm.pdf', 'myresume/index.html', 'myresume/app.js', 'myresume/styles.css', 'myresume/prototypes/bridge.js', ...Object.keys(website.prototypes).flatMap(id => [`myresume/prototypes/${id}/index.html`, `myresume/assets/prototypes/${id}.png`]), 'v2-pm/index.html', 'v2-pm/styles.css', 'v2-pm/script.js', 'v2-pm/smart-print.js', ...[...projects, ...personalProjects].map(project => `myresume/cases/${project.id}.html`)];
   publishFiles.forEach(copy);
   write(resolve(OUTPUT_DIR, '.nojekyll'), '');
   console.log(`站点已生成到 ${OUTPUT_DIR}（${publishFiles.length} 个发布文件）`);

@@ -1,0 +1,1842 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>智能展业系统</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f3f6fb;
+      --surface: rgba(255,255,255,.92);
+      --surface-solid: #ffffff;
+      --surface-soft: #f7f9fd;
+      --text: #24314a;
+      --regular: #526078;
+      --muted: #7b889d;
+      --subtle: #9aa5b6;
+      --border: rgba(127,143,170,.28);
+      --border-soft: rgba(127,143,170,.18);
+      --primary: #3a6ff2;
+      --primary-strong: #2558cf;
+      --primary-soft: #eaf0ff;
+      --success: #1f9f71;
+      --success-soft: #e8f7f0;
+      --warning: #bf7a10;
+      --warning-soft: #fff4df;
+      --danger: #d64b4b;
+      --danger-soft: #ffedee;
+      --info: #6c5ce7;
+      --info-soft: #f0edff;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+      --shadow: 0 16px 40px rgba(38, 58, 91, .08);
+      --shadow-soft: 0 10px 24px rgba(38, 58, 91, .06);
+    }
+    body {
+      min-width: 1180px;
+      min-height: 100vh;
+      color: var(--text);
+      font: 14px/1.65 "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(980px 520px at 9% -12%, rgba(58,111,242,.14), transparent 60%),
+        radial-gradient(840px 500px at 90% 0%, rgba(31,159,113,.08), transparent 58%),
+        linear-gradient(180deg, #fbfdff 0%, var(--bg) 48%, #eef3fa 100%);
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,.55) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.48) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(circle at 50% 38%, black 55%, transparent 100%);
+      opacity: .34;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; border: 0; }
+    .app {
+      position: relative; display: grid; grid-template-columns: 236px minmax(0,1fr); min-height: 100vh; z-index: 1;
+      transition: grid-template-columns .22s ease;
+    }
+    .app.is-collapsed { grid-template-columns: 76px minmax(0,1fr); }
+    .aside {
+      position: sticky; top: 0; height: 100vh; padding: 18px 14px 16px;
+      background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(246,249,254,.8));
+      border-right: 1px solid var(--border);
+      box-shadow: 8px 0 30px rgba(38,58,91,.05);
+      overflow: auto;
+      transition: padding .22s ease;
+    }
+    .aside-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 4px 18px 8px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark {
+      width: 44px; height: 44px; display: grid; place-items: center; flex: none;
+      border-radius: 16px; color: #fff; font-weight: 800;
+      background: linear-gradient(145deg, var(--primary), var(--primary-strong));
+      box-shadow: 0 14px 28px rgba(58,111,242,.24);
+    }
+    .brand-copy { min-width: 0; overflow: hidden; white-space: nowrap; transition: opacity .18s ease, width .22s ease; }
+    .brand-title { font-size: 16px; font-weight: 780; line-height: 1.2; }
+    .brand-sub { color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+    .collapse-toggle {
+      width: 34px; height: 34px; display: grid; place-items: center; flex: none;
+      border: 1px solid var(--border); border-radius: var(--radius-md);
+      color: var(--muted); background: var(--surface-solid); box-shadow: var(--shadow-soft);
+      font-size: 18px; font-weight: 760; line-height: 1;
+      transition: transform .18s ease, color .18s ease, border-color .18s ease;
+    }
+    .collapse-toggle:hover { color: var(--primary-strong); border-color: rgba(58,111,242,.34); transform: translateY(-1px); }
+    .nav-group {
+      margin-bottom: 10px; padding: 8px;
+      border: 1px solid rgba(127,143,170,.22);
+      border-radius: var(--radius-lg);
+      background: rgba(255,255,255,.48);
+      transition: padding .22s ease;
+    }
+    .group-title {
+      width: 100%; display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 8px;
+      color: var(--regular); font-size: 13px; font-weight: 780; border-radius: var(--radius-md);
+      background: transparent; text-align: left;
+      transition: background .18s ease, color .18s ease;
+    }
+    .group-title:hover { color: var(--primary-strong); background: rgba(58,111,242,.07); }
+    .group-title.active { color: var(--primary-strong); background: var(--primary-soft); }
+    .group-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; transition: opacity .18s ease, width .22s ease; }
+    .group-arrow { color: var(--subtle); font-size: 15px; transition: transform .18s ease, opacity .18s ease; }
+    .nav-group.is-closed .group-arrow { transform: rotate(-90deg); }
+    .nav-children {
+      display: grid; gap: 4px; margin-top: 6px; padding: 6px 0 2px 12px;
+      border-left: 1px solid var(--border-soft);
+      background: linear-gradient(90deg, rgba(58,111,242,.035), transparent 34%);
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+    }
+    .nav-group.is-closed .nav-children {
+      display: none;
+    }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 10px;
+      color: var(--regular); background: transparent; border-radius: var(--radius-md); text-align: left;
+      transition: background .18s ease, color .18s ease, transform .18s ease;
+    }
+    .nav-item:hover { color: var(--primary-strong); background: var(--primary-soft); transform: translateX(2px); }
+    .nav-item.active {
+      color: var(--primary-strong); font-weight: 720;
+      background: linear-gradient(135deg, rgba(58,111,242,.14), rgba(58,111,242,.07));
+      box-shadow: inset 0 0 0 1px rgba(58,111,242,.12);
+    }
+    .nav-ico, .group-ico {
+      width: 26px; height: 26px; display: grid; place-items: center; flex: none;
+      border-radius: 9px; color: var(--primary-strong); background: rgba(58,111,242,.09); font-size: 13px; font-weight: 760;
+    }
+    .nav-label { white-space: nowrap; overflow: hidden; transition: opacity .18s ease, width .22s ease; }
+    .app.is-collapsed .aside { padding: 14px 8px 16px; }
+    .app.is-collapsed .aside-top { display: grid; justify-items: center; padding: 0 0 12px; }
+    .app.is-collapsed .brand { justify-content: center; }
+    .app.is-collapsed .brand-copy { width: 0; opacity: 0; }
+    .app.is-collapsed .collapse-toggle { transform: rotate(180deg); }
+    .app.is-collapsed .collapse-toggle:hover { transform: rotate(180deg) translateY(1px); }
+    .app.is-collapsed .nav-group { padding: 6px; border-radius: 16px; }
+    .app.is-collapsed .group-title { justify-content: center; padding: 0; font-size: 0; }
+    .app.is-collapsed .group-name,
+    .app.is-collapsed .group-arrow { width: 0; opacity: 0; overflow: hidden; }
+    .app.is-collapsed .group-ico { font-size: 13px; }
+    .app.is-collapsed .nav-children { margin-top: 6px; padding: 0; border-left: 0; background: transparent; }
+    .app.is-collapsed .nav-item { justify-content: center; padding: 0; gap: 0; }
+    .app.is-collapsed .nav-label { width: 0; opacity: 0; }
+    .main { min-width: 0; }
+    .header {
+      position: sticky; top: 0; z-index: 5; height: 72px; display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 14px 22px; border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(249,251,255,.72));
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 26px rgba(38,58,91,.04);
+    }
+    .crumb { color: var(--muted); font-size: 13px; }
+    .crumb strong { color: var(--text); font-weight: 760; }
+    .header-actions { display: flex; align-items: center; gap: 12px; }
+    .top-pill {
+      display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 12px;
+      border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
+      box-shadow: var(--shadow-soft); color: var(--regular); font-weight: 650;
+    }
+    .badge-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 5px rgba(214,75,75,.12); }
+    .content { padding: 22px; }
+    .page { display: none; gap: 16px; }
+    .page.active { display: grid; }
+    .page-head { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 16px; }
+    .page-title { font-size: 24px; line-height: 1.25; font-weight: 790; letter-spacing: 0; }
+    .page-subtitle { max-width: 78ch; margin-top: 8px; color: var(--muted); font-size: 14px; }
+    .actions { display: flex; justify-content: flex-end; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 34px; padding: 0 13px;
+      border: 1px solid var(--border); border-radius: var(--radius-md);
+      color: var(--regular); background: var(--surface-solid); font-weight: 690; white-space: nowrap;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-soft); border-color: rgba(58,111,242,.34); color: var(--primary-strong); }
+    .btn.primary { color: #fff; background: var(--primary); border-color: var(--primary); box-shadow: 0 12px 24px rgba(58,111,242,.22); }
+    .btn.primary:hover { background: var(--primary-strong); color: #fff; }
+    .btn.success { color: var(--success); background: var(--success-soft); border-color: rgba(31,159,113,.24); }
+    .btn.text { background: transparent; border-color: transparent; color: var(--primary-strong); padding-inline: 4px; }
+    .grid { display: grid; gap: 16px; }
+    .cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .layout-16-8 { grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); align-items: start; }
+    .card, .section {
+      border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface);
+      box-shadow: var(--shadow-soft); overflow: hidden;
+    }
+    .section-head, .card-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 16px 18px; border-bottom: 1px solid var(--border-soft);
+    }
+    .section-title, .card-title { font-size: 16px; font-weight: 760; color: var(--text); }
+    .section-body { padding: 18px; }
+    .metric { padding: 16px 14px; min-height: 104px; background: linear-gradient(180deg, var(--surface-solid), rgba(255,255,255,.78)); }
+    .metric-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .metric-value { font-size: 25px; line-height: 1; font-weight: 810; letter-spacing: 0; color: var(--text); }
+    .metric-label { margin-top: 8px; color: var(--muted); font-size: 12px; }
+    .metric .nav-ico { width: 38px; height: 38px; border-radius: 13px; }
+    .metric.primary .metric-value, .primary-text { color: var(--primary-strong); }
+    .metric.success .metric-value, .success-text { color: var(--success); }
+    .metric.warning .metric-value, .warning-text { color: var(--warning); }
+    .metric.danger .metric-value, .danger-text { color: var(--danger); }
+    .metric.info .metric-value, .info-text { color: var(--info); }
+    .filters { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+    .control {
+      min-height: 34px; padding: 0 12px; border: 1px solid var(--border-soft); border-radius: var(--radius-md);
+      background: var(--surface-solid); color: var(--regular); outline: 0;
+    }
+    .seg { display: inline-flex; padding: 3px; border: 1px solid var(--border-soft); border-radius: var(--radius-md); background: var(--surface-solid); }
+    .seg span { padding: 5px 10px; border-radius: 10px; color: var(--muted); font-size: 13px; font-weight: 650; }
+    .seg span.on { background: var(--primary); color: #fff; }
+    .seg button {
+      min-height: 28px; padding: 0 11px; border-radius: 10px;
+      color: var(--muted); background: transparent; font-size: 13px; font-weight: 690;
+    }
+    .seg button.on { color: #fff; background: var(--primary); }
+    .tag {
+      display: inline-flex; align-items: center; gap: 5px; min-height: 24px; padding: 0 9px;
+      border-radius: 999px; background: var(--primary-soft); color: var(--primary-strong);
+      font-size: 12px; font-weight: 700; white-space: nowrap;
+    }
+    .tag.success { background: var(--success-soft); color: var(--success); }
+    .tag.warning { background: var(--warning-soft); color: var(--warning); }
+    .tag.danger { background: var(--danger-soft); color: var(--danger); }
+    .tag.info { background: var(--info-soft); color: var(--info); }
+    .tag.muted { background: #eef2f7; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid var(--border-soft); text-align: left; vertical-align: middle; }
+    th { background: rgba(245,248,253,.9); color: var(--regular); font-weight: 720; white-space: nowrap; }
+    tr:hover td { background: rgba(58,111,242,.035); }
+    td.num, th.num { text-align: right; }
+    td.center, th.center { text-align: center; }
+    .table-wrap { overflow: auto; border: 1px solid var(--border-soft); border-radius: var(--radius-lg); background: var(--surface-solid); }
+    .table-actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .table-actions .btn { min-height: 30px; padding: 0 10px; }
+    .profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .profile-block {
+      padding: 14px; border: 1px solid var(--border-soft); border-radius: var(--radius-lg);
+      background: linear-gradient(180deg, #fff, rgba(247,249,253,.72));
+    }
+    .profile-block.full { grid-column: 1 / -1; }
+    .profile-block-title {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 10px; color: var(--text); font-size: 14px; font-weight: 780;
+    }
+    .profile-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 14px; }
+    .profile-field {
+      min-height: 42px; padding: 9px 10px; border-radius: var(--radius-md);
+      background: rgba(58,111,242,.035);
+    }
+    .profile-field label { display: block; color: var(--muted); font-size: 12px; line-height: 1.35; }
+    .profile-field span { display: block; margin-top: 3px; color: var(--text); font-weight: 680; line-height: 1.35; }
+    .profile-field input,
+    .profile-field textarea {
+      width: 100%; margin-top: 5px; padding: 7px 9px; border: 1px solid rgba(58,111,242,.28);
+      border-radius: 10px; color: var(--text); background: #fff; outline: 0; font-weight: 680;
+      box-shadow: 0 0 0 3px rgba(58,111,242,.04);
+    }
+    .profile-field textarea { min-height: 64px; resize: vertical; line-height: 1.5; }
+    .profile-grid.is-editing .profile-block { border-color: rgba(58,111,242,.24); background: linear-gradient(180deg, #fff, rgba(234,240,255,.54)); }
+    .profile-grid.is-editing .profile-field { background: rgba(255,255,255,.72); }
+    .family-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .family-summary { color: var(--muted); font-size: 12px; }
+    .family-list { display: grid; gap: 10px; }
+    .family-member {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; padding: 12px;
+      border: 1px solid var(--border-soft); border-radius: var(--radius-lg);
+      background: rgba(255,255,255,.74);
+    }
+    .family-member-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .family-name { color: var(--text); font-size: 15px; font-weight: 780; }
+    .family-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px 12px; }
+    .family-field label { display: block; color: var(--muted); font-size: 12px; line-height: 1.35; }
+    .family-field span { display: block; margin-top: 3px; color: var(--text); font-weight: 680; line-height: 1.4; }
+    .family-field input,
+    .family-field textarea {
+      width: 100%; margin-top: 5px; padding: 7px 9px; border: 1px solid rgba(58,111,242,.28);
+      border-radius: 10px; color: var(--text); background: #fff; outline: 0; font-weight: 680;
+    }
+    .family-field textarea { min-height: 58px; resize: vertical; line-height: 1.5; }
+    .family-actions { display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .progress { height: 8px; border-radius: 999px; background: #e9eef6; overflow: hidden; }
+    .progress span { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
+    .progress.success span { background: var(--success); }
+    .progress.warning span { background: var(--warning); }
+    .progress.danger span { background: var(--danger); }
+    .timeline { display: grid; gap: 0; }
+    .timeline-item { display: grid; grid-template-columns: 54px 14px minmax(0, 1fr); gap: 12px; padding: 10px 0; position: relative; }
+    .timeline-item:not(:last-child)::after { content: ""; position: absolute; left: 60px; top: 32px; bottom: -7px; width: 1px; background: var(--border-soft); }
+    .time { text-align: right; color: var(--muted); font-weight: 650; }
+    .dot { width: 10px; height: 10px; margin-top: 7px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 6px rgba(58,111,242,.09); }
+    .item-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--text); font-weight: 680; }
+    .item-sub { color: var(--muted); font-size: 13px; margin-top: 3px; }
+    .list { display: grid; gap: 10px; }
+    .list-item {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 13px;
+      border: 1px solid var(--border-soft); border-radius: var(--radius-lg); background: var(--surface-solid);
+    }
+    .list-title { color: var(--text); font-weight: 720; }
+    .list-meta { margin-top: 4px; color: var(--muted); font-size: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .reminder-list { display: grid; gap: 10px; }
+    .reminder-item {
+      display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 14px; align-items: center;
+      padding: 13px; border: 1px solid var(--border-soft); border-radius: var(--radius-lg); background: var(--surface-solid);
+    }
+    .reminder-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .reminder-process { display: grid; gap: 18px; }
+    .reminder-card { padding: 14px; border-radius: var(--radius-md); background: var(--surface-soft); }
+    .process-stepper { display: grid; grid-template-columns: repeat(3, 1fr); align-items: start; gap: 12px; position: relative; }
+    .process-stepper::before { content: ""; position: absolute; left: 12%; right: 12%; top: 16px; height: 2px; background: #aab5c6; }
+    .process-step { position: relative; display: grid; justify-items: center; gap: 6px; color: var(--muted); font-weight: 720; }
+    .step-index {
+      width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%;
+      background: var(--surface-solid); border: 2px solid #aab5c6; color: var(--muted); z-index: 1;
+    }
+    .process-step.active { color: var(--text); }
+    .process-step.active .step-index { color: var(--text); border-color: var(--text); }
+    .template-list { display: grid; gap: 9px; }
+    .template-card { padding: 10px 12px; border: 1px solid var(--border-soft); border-radius: var(--radius-sm); background: var(--surface-solid); color: var(--regular); }
+    .sms-preview { padding: 12px; border: 1px solid var(--border-soft); border-radius: var(--radius-md); background: var(--surface-soft); }
+    .sms-box { margin-top: 10px; padding: 14px; border-radius: var(--radius-md); background: var(--surface-solid); color: var(--subtle); border: 1px dashed var(--border); }
+    .chart-bars { height: 230px; display: flex; align-items: end; gap: 14px; padding: 18px 8px 8px; border-bottom: 1px solid var(--border-soft); }
+    .bar { flex: 1; min-width: 34px; display: grid; align-items: end; gap: 6px; color: var(--muted); font-size: 12px; text-align: center; }
+    .bar-fill { width: 100%; min-height: 18px; border-radius: 10px 10px 4px 4px; background: linear-gradient(180deg, rgba(58,111,242,.9), rgba(58,111,242,.54)); }
+    .bar.alt .bar-fill { background: linear-gradient(180deg, rgba(31,159,113,.86), rgba(31,159,113,.48)); }
+    .line-chart { min-height: 250px; padding: 12px 0 0; }
+    .line-chart svg { width: 100%; height: 230px; display: block; }
+    .line-chart text { fill: var(--muted); font-size: 12px; }
+    .line-chart .grid-line { stroke: rgba(127,143,170,.18); stroke-width: 1; }
+    .line-chart .trend-line { fill: none; stroke: #4096ff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .line-chart .point { fill: #52c41a; stroke: #fff; stroke-width: 3; }
+    .line-chart .point.warn { fill: #f0a72f; }
+    .line-chart .point.danger { fill: #f56c6c; }
+    .type-bars { display: grid; gap: 14px; }
+    .type-row { display: grid; gap: 7px; }
+    .type-row-head { display: flex; justify-content: space-between; gap: 12px; color: var(--regular); font-size: 13px; }
+    .type-row-head strong { color: var(--text); }
+    .board-header-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .board-select {
+      min-height: 34px; padding: 0 12px; border: 1px solid var(--border-soft); border-radius: var(--radius-md);
+      color: var(--regular); background: var(--surface-solid); outline: 0;
+    }
+    .member-picker {
+      display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 10px;
+      border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-solid);
+      color: var(--regular); font-weight: 690;
+    }
+    .member-picker select {
+      min-height: 28px; border: 0; outline: 0; color: var(--primary-strong); background: transparent; font-weight: 760;
+    }
+    .source-item { display: grid; gap: 7px; margin-bottom: 14px; }
+    .source-row { display: flex; justify-content: space-between; gap: 12px; color: var(--regular); font-size: 13px; }
+    .content-stats { display: grid; gap: 10px; }
+    .content-stat-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 11px 0; border-bottom: 1px solid var(--border-soft);
+    }
+    .content-stat-row:last-child { border-bottom: 0; }
+    .content-stat-row strong { color: var(--text); font-size: 18px; }
+    .follow-rings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 6px 0; }
+    .follow-ring { display: grid; justify-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+    .ring {
+      width: 78px; height: 78px; display: grid; place-items: center;
+      border: 5px solid var(--primary); border-radius: 50%; background: #fff;
+      color: var(--text); font-size: 21px; font-weight: 800;
+    }
+    .funnel { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
+    .stage { padding: 16px; border: 1px solid var(--border-soft); border-radius: var(--radius-lg); background: linear-gradient(180deg, #fff, rgba(247,249,253,.86)); }
+    .stage strong { display: block; margin: 12px 0 5px; font-size: 27px; line-height: 1; letter-spacing: 0; }
+    .stage small { color: var(--muted); }
+    .phone-preview {
+      width: 272px; margin: 0 auto; border: 10px solid #22304a; border-radius: 34px; background: #fff; box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .phone-screen { min-height: 470px; padding: 18px; background: linear-gradient(180deg, #f7fbff, #fff); }
+    .poster {
+      min-height: 250px; border-radius: var(--radius-lg); padding: 22px; color: #fff;
+      background: linear-gradient(150deg, #315fd5, #26a879);
+      display: grid; align-content: space-between;
+    }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+    .day-box { min-height: 118px; padding: 10px; border: 1px solid var(--border-soft); border-radius: var(--radius-md); background: var(--surface-solid); }
+    .day-num { font-weight: 760; }
+    .mini-plan { margin-top: 8px; padding: 6px 7px; border-radius: 8px; background: var(--primary-soft); color: var(--primary-strong); font-size: 12px; line-height: 1.35; }
+    .week-plan-grid { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 10px; }
+    .week-day {
+      min-height: 168px; padding: 10px; border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md); background: var(--surface-solid);
+    }
+    .week-day-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; color: var(--regular); font-weight: 760; }
+    .ai-shell { display: grid; grid-template-columns: 280px minmax(0,1fr); min-height: 620px; border: 1px solid var(--border-soft); border-radius: var(--radius-xl); overflow: hidden; background: #fff; }
+    .ai-side { padding: 16px; background: #f7f9fd; border-right: 1px solid var(--border-soft); }
+    .ai-chat { padding: 18px; display: grid; grid-template-rows: 1fr auto; gap: 16px; }
+    .bubble { max-width: 78%; padding: 12px 14px; border-radius: 16px; background: var(--surface-soft); color: var(--regular); }
+    .bubble.user { justify-self: end; color: #fff; background: var(--primary); }
+    .inputbar { display: flex; gap: 10px; padding: 10px; border: 1px solid var(--border-soft); border-radius: 18px; background: var(--surface-soft); }
+    .inputbar input { flex: 1; border: 0; outline: 0; background: transparent; }
+    .voice-btn {
+      width: 42px; height: 42px; display: grid; place-items: center; flex: none;
+      border-radius: 50%; color: var(--primary-strong); background: var(--primary-soft);
+      border: 1px solid rgba(58,111,242,.18); font-size: 18px; font-weight: 800;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .voice-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-soft); background: #dfe8ff; }
+    .voice-btn svg { width: 18px; height: 18px; stroke-width: 2.4; }
+    .ai-float {
+      position: fixed; right: 28px; bottom: 28px; z-index: 18;
+      width: 72px; height: 72px; display: grid; place-items: center;
+      border-radius: 50%; color: #fff; background: linear-gradient(145deg, var(--primary), var(--primary-strong));
+      box-shadow: 0 18px 34px rgba(58,111,242,.3); font-size: 15px; font-weight: 800;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .ai-float:hover { transform: translateY(-2px); box-shadow: 0 22px 42px rgba(58,111,242,.36); }
+    .drawer {
+      position: fixed; inset: 0; z-index: 20; display: none; background: rgba(36,49,74,.28);
+      align-items: stretch; justify-content: flex-end;
+    }
+    .drawer.open { display: flex; }
+    .drawer-panel { width: 680px; max-width: 86vw; height: 100%; background: var(--surface-solid); box-shadow: -18px 0 46px rgba(38,58,91,.18); overflow: auto; }
+    .drawer-head { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; border-bottom: 1px solid var(--border-soft); background: rgba(255,255,255,.94); backdrop-filter: blur(10px); }
+    .drawer-body { padding: 20px 22px; }
+    .close { width: 34px; height: 34px; border-radius: 50%; background: var(--surface-soft); color: var(--muted); font-size: 18px; }
+    .modal {
+      position: fixed; inset: 0; z-index: 21; display: none; place-items: center; background: rgba(36,49,74,.28);
+    }
+    .modal.open { display: grid; }
+    .modal-card { width: min(760px, 88vw); max-height: 86vh; overflow: auto; background: var(--surface-solid); border-radius: var(--radius-xl); box-shadow: var(--shadow); }
+    .modal-card:has(.station-reminders) { width: min(420px, 92vw); }
+    .station-reminders { display: grid; gap: 10px; margin: -2px -4px -20px; }
+    .station-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 2px 8px; }
+    .station-items { display: grid; gap: 10px; max-height: 450px; overflow: auto; padding: 0 2px 4px; }
+    .station-card {
+      display: grid; grid-template-columns: 24px minmax(0,1fr) auto; gap: 10px; align-items: start;
+      padding: 13px 12px; border-radius: var(--radius-md); background: #ffe3dc;
+    }
+    .station-ico { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 8px; color: var(--primary-strong); background: rgba(255,255,255,.72); font-size: 12px; font-weight: 800; }
+    .station-title { color: var(--text); font-weight: 760; line-height: 1.45; }
+    .station-meta { margin-top: 4px; color: var(--muted); font-size: 12px; display: flex; gap: 10px; }
+    .station-action {
+      min-height: 28px; padding: 0 10px; border-radius: 999px; color: #fff; background: var(--danger);
+      font-size: 12px; font-weight: 780; white-space: nowrap;
+    }
+    .station-footer {
+      margin: 2px -22px -20px; padding: 12px 18px; border-top: 1px solid var(--border-soft);
+      background: var(--surface-soft); text-align: center;
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+    .field { display: grid; gap: 6px; }
+    .field label { color: var(--regular); font-size: 13px; font-weight: 700; }
+    .field input, .field textarea, .field select { width: 100%; min-height: 38px; padding: 8px 11px; border: 1px solid var(--border-soft); border-radius: var(--radius-md); color: var(--text); background: #fff; outline: 0; }
+    .field textarea { min-height: 90px; resize: vertical; }
+    .toast {
+      position: fixed; left: 50%; bottom: 28px; z-index: 24; transform: translate(-50%, 12px);
+      min-width: 220px; max-width: 420px; padding: 11px 16px; border-radius: 999px;
+      color: var(--text); background: var(--surface-solid); border: 1px solid var(--border);
+      box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease;
+      text-align: center; font-weight: 720;
+    }
+    .toast.open { opacity: 1; transform: translate(-50%, 0); }
+    @media (max-width: 1280px) {
+      body { min-width: 1024px; }
+      .cols-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .cols-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .layout-16-8 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="appShell" class="app">
+    <aside class="aside">
+      <div class="aside-top">
+        <div class="brand">
+          <div class="brand-mark">智</div>
+          <div class="brand-copy">
+            <div class="brand-title">智能展业系统</div>
+            <div class="brand-sub">Agent Growth Hub</div>
+          </div>
+        </div>
+        <button id="sidebarToggle" class="collapse-toggle" type="button" onclick="toggleSidebar()" title="折叠菜单" aria-label="折叠菜单">‹</button>
+      </div>
+      <nav id="nav"></nav>
+    </aside>
+
+    <main class="main">
+      <header class="header">
+        <div class="crumb">首页 / <span id="crumbGroup">工作台</span> / <strong id="crumbTitle">工作台</strong></div>
+        <div class="header-actions">
+          <button class="top-pill" onclick="openModal('站内提醒', renderStationReminders())"><span class="badge-dot"></span> 12 条待处理提醒</button>
+          <div class="top-pill">李明 · XT000128</div>
+        </div>
+      </header>
+      <section id="content" class="content"></section>
+    </main>
+  </div>
+
+  <button class="ai-float" type="button" onclick="openDrawer('智伴AI随身管家', renderAiCompanion())" title="智伴AI随身管家">AI智伴</button>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="drawer" class="drawer" onclick="if(event.target.id==='drawer')closeDrawer()">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <strong id="drawerTitle">详情</strong>
+        <button class="close" onclick="closeDrawer()">×</button>
+      </div>
+      <div id="drawerBody" class="drawer-body"></div>
+    </div>
+  </div>
+
+  <div id="modal" class="modal" onclick="if(event.target.id==='modal')closeModal()">
+    <div class="modal-card">
+      <div class="drawer-head">
+        <strong id="modalTitle">窗口</strong>
+        <button class="close" onclick="closeModal()">×</button>
+      </div>
+      <div id="modalBody" class="drawer-body"></div>
+    </div>
+  </div>
+
+  <script>
+    const groups = [
+      { name: "工作台", icon: "工", items: [{ id: "dashboard", title: "工作台", icon: "首" }] },
+      { name: "内容触达", icon: "触", items: [
+        { id: "daily", title: "每日早报", icon: "早" },
+        { id: "moments", title: "朋友圈助手", icon: "圈" },
+        { id: "card", title: "智能名片", icon: "名" }
+      ] },
+      { name: "客户经营", icon: "客", items: [
+        { id: "visitors", title: "访客管理", icon: "访" },
+        { id: "customers", title: "客户管理", icon: "客" },
+        { id: "customer360", title: "客户360视图", icon: "360" },
+        { id: "customerBoard", title: "客户经营看板", icon: "板" }
+      ] },
+      { name: "跟进提醒", icon: "跟", items: [
+        { id: "reminders", title: "提醒中心", icon: "醒" },
+        { id: "plan", title: "工作计划", icon: "历" },
+        { id: "planBoard", title: "行事历看板", icon: "析" }
+      ] },
+      { name: "智能应用", icon: "智", items: [
+        { id: "qa", title: "智能问答", icon: "问" },
+        { id: "intentMgmt", title: "意图管理库", icon: "意" },
+        { id: "aiAdvisor", title: "AI保顾", icon: "顾" },
+        { id: "creation", title: "智能创作", icon: "创" },
+        { id: "coach", title: "智能陪练", icon: "练" },
+        { id: "coachMgmt", title: "陪练管理", icon: "管" },
+        { id: "script", title: "短视频脚本", icon: "视" },
+        { id: "proposal", title: "计划书对比", icon: "比" }
+      ] },
+      { name: "运营后台", icon: "运", items: [
+        { id: "contentMgmt", title: "内容库管理", icon: "库" },
+        { id: "publish", title: "内容发布审批", icon: "审" },
+        { id: "platformIntegration", title: "四大平台对接", icon: "接" },
+        { id: "briefingConfig", title: "早报配置", icon: "配" },
+        { id: "holiday", title: "节日提醒配置", icon: "节" },
+        { id: "team", title: "团队管理", icon: "团" }
+      ] }
+    ];
+    const groupOpenState = {};
+    let activePageId = "dashboard";
+    let customerProfileEditing = false;
+    let customerBoardTeamView = false;
+    let planBoardView = "team";
+    let selectedPlanMember = "李明";
+    let planViewMode = "day";
+    let editingFamilyMemberIndex = -1;
+    const familyMembers = [
+      { relation: "配偶", name: "王先生", age: "45岁", occupation: "企业合伙人", protection: "寿险80万，医疗200万", note: "共同承担家庭收入与房贷责任" },
+      { relation: "子女", name: "王小雨", age: "12岁", occupation: "在读学生", protection: "少儿重疾30万", note: "教育金规划中" },
+      { relation: "子女", name: "王小辰", age: "8岁", occupation: "在读学生", protection: "基础医保", note: "需补充少儿医疗保障" },
+      { relation: "父母", name: "张母", age: "68岁", occupation: "退休", protection: "基础医保", note: "关注医疗与长期护理保障" }
+    ];
+    const planMemberNames = ["李明", "周婷", "陈立", "王敏"];
+    const memberPlanRows = {
+      "李明": [
+        ["09:30", "拜访", "张女士", "沟通养老年金方案", "待办"],
+        ["11:00", "电话", "赵女士", "确认重疾保障预算", "进行中"],
+        ["14:30", "会议", "-", "团队早报内容复盘", "已完成"],
+        ["16:00", "服务", "王先生", "保单周年日服务回访", "待办"]
+      ],
+      "周婷": [
+        ["09:00", "电话", "刘女士", "确认家庭保障方案预算", "已完成"],
+        ["10:30", "拜访", "顾先生", "面谈教育金计划", "进行中"],
+        ["15:00", "续收", "沈女士", "续期缴费提醒", "待办"],
+        ["17:00", "服务", "韩先生", "理赔材料跟进", "待办"]
+      ],
+      "陈立": [
+        ["08:50", "会议", "-", "新人早会复盘", "已完成"],
+        ["10:00", "拜访", "林女士", "重疾险配置沟通", "待办"],
+        ["13:40", "电话", "马先生", "计划书异议处理", "进行中"],
+        ["16:30", "活动", "-", "社区健康讲座邀约", "待办"]
+      ],
+      "王敏": [
+        ["09:20", "服务", "郑女士", "保单检视与资料补充", "已完成"],
+        ["11:20", "拜访", "吴先生", "养老规划需求确认", "待办"],
+        ["14:00", "电话", "许女士", "生日关怀回访", "待办"],
+        ["16:10", "签约", "钱先生", "方案确认与投保协助", "进行中"]
+      ]
+    };
+
+    const rows = {
+      customers: [
+        ["张女士", "138****7821", "意向客户", "跟进中", "5星", "养老规划, 高净值", 2, "￥48,600", "智能名片", "04-15"],
+        ["王先生", "186****3317", "成交客户", "已服务", "4星", "家庭保障, 子女教育", 4, "￥76,200", "计划书", "04-13"],
+        ["赵女士", "159****1048", "潜在客户", "待跟进", "3星", "重疾险, 近期浏览", 0, "-", "朋友圈", "04-12"],
+        ["陈先生", "137****9086", "续保客户", "续期提醒", "5星", "企业主, 续保", 3, "￥92,800", "存量客户", "04-10"]
+      ],
+      visitors: [
+        ["微信访客A", "智能名片", "浏览名片 3 次", "12分30秒", "高", "转意向客户"],
+        ["陈先生", "计划书分享", "停留方案对比页", "8分12秒", "高", "联系客户"],
+        ["匿名访客", "每日早报", "阅读养老专题", "2分08秒", "中", "标记跟进"],
+        ["王女士", "朋友圈文章", "收藏重疾科普", "5分46秒", "中", "查看轨迹"]
+      ],
+      content: [
+        ["养老规划的三个关键账户", "保险科普", "已上架", "12,408", "1,236", "8.4%"],
+        ["春季家庭健康风险提示", "健康资讯", "已上架", "9,826", "925", "7.9%"],
+        ["新客户破冰朋友圈文案", "获客话术", "审核中", "6,112", "518", "6.1%"],
+        ["重疾险配置误区说明", "产品科普", "已上架", "14,905", "1,714", "9.2%"]
+      ],
+      plans: [
+        ["09:30", "拜访", "张女士", "沟通养老年金方案", "待办"],
+        ["11:00", "电话", "赵女士", "确认重疾保障预算", "进行中"],
+        ["14:30", "会议", "-", "团队早报内容复盘", "已完成"],
+        ["16:00", "服务", "王先生", "保单周年日服务回访", "待办"]
+      ]
+    };
+
+    const pages = {
+      dashboard: pageDashboard,
+      daily: () => pageContentList("每日早报", "财经、健康、养老、保险资讯每日更新，支持阅读、转发与传播数据回看。", "早报列表", [
+        ["今日财经热点与养老市场观察", "财经资讯", "已发布", "07:30", "4,836", "528"],
+        ["家庭健康管理与保险配置建议", "健康资讯", "已发布", "07:30", "3,912", "416"],
+        ["个人养老金政策问答", "养老专题", "已发布", "07:30", "5,204", "690"],
+        ["本周保险服务案例精选", "保险资讯", "草稿", "待发布", "2,118", "205"]
+      ], ["早报总数", "总阅读量", "总转发量", "平均停留时长"], ["128", "42.6万", "5.8万", "76s"], "早报详情"),
+      moments: () => pageMoments(),
+      card: () => pageSmartCard(),
+      visitors: () => pageVisitors(),
+      customers: () => pageCustomers(),
+      customer360: () => pageCustomer360(),
+      customerBoard: () => pageCustomerBoard(),
+      reminders: () => pageReminders(),
+      plan: () => pagePlan(),
+      planBoard: () => pagePlanBoard(),
+      qa: () => pageAI("智能问答", "支持产品查找与解读、专业知识问答、异议处理话术。", ["产品查找与解读", "专业知识问答", "异议处理支持"]),
+      intentMgmt: () => pageIntentMgmt(),
+      aiAdvisor: () => pageAiAdvisor(),
+      creation: () => pageCreation(),
+      coach: () => pageCoach(),
+      coachMgmt: () => pageCoachMgmt(),
+      script: () => pageScript(),
+      proposal: () => pageProposal(),
+      contentMgmt: () => pageContentMgmt(),
+      publish: () => pagePublish(),
+      platformIntegration: () => pagePlatformIntegration(),
+      briefingConfig: () => pageConfig("早报配置", "配置每日早报推送日期、内容来源、关联素材与推送状态。", ["推送日期", "早报标题", "内容来源", "推送时间", "状态"]),
+      holiday: () => pageConfig("节日提醒配置", "配置节日提醒、祝福文案模板、关联素材与重复规则。", ["节日名称", "日期", "提前提醒", "祝福文案模板", "状态"]),
+      team: () => pageTeam()
+    };
+
+    function setSidebarCollapsed(collapsed) {
+      const shell = document.getElementById("appShell");
+      const toggle = document.getElementById("sidebarToggle");
+      shell.classList.toggle("is-collapsed", collapsed);
+      toggle.title = collapsed ? "展开菜单" : "折叠菜单";
+      toggle.setAttribute("aria-label", collapsed ? "展开菜单" : "折叠菜单");
+      localStorage.setItem("demo-sidebar-collapsed", collapsed ? "1" : "0");
+    }
+
+    function toggleSidebar() {
+      const shell = document.getElementById("appShell");
+      setSidebarCollapsed(!shell.classList.contains("is-collapsed"));
+    }
+
+    function initSidebar() {
+      setSidebarCollapsed(localStorage.getItem("demo-sidebar-collapsed") === "1");
+    }
+
+    function isGroupOpen(group, active) {
+      if (group.name === "工作台") return true;
+      if (Object.prototype.hasOwnProperty.call(groupOpenState, group.name)) {
+        return groupOpenState[group.name];
+      }
+      const activeInGroup = group.items.some(item => item.id === active);
+      if (activeInGroup) return true;
+      return true;
+    }
+
+    function toggleGroup(groupName) {
+      const group = groups.find(g => g.name === groupName);
+      if (!group || group.name === "工作台") return;
+      groupOpenState[groupName] = !isGroupOpen(group, activePageId);
+      renderNav(activePageId);
+    }
+
+    function renderNav(active = "dashboard") {
+      const nav = document.getElementById("nav");
+      nav.innerHTML = groups.map(g => {
+        const items = g.items.map(item => `<button class="nav-item ${item.id === active ? "active" : ""}" onclick="go('${item.id}')" title="${item.title}"><span class="nav-ico">${item.icon}</span><span class="nav-label">${item.title}</span></button>`).join("");
+        if (g.name === "工作台") {
+          return `<div class="nav-group">${items}</div>`;
+        }
+        const open = isGroupOpen(g, active);
+        const activeInGroup = g.items.some(item => item.id === active);
+        return `
+          <div class="nav-group ${open ? "is-open" : "is-closed"}">
+            <button class="group-title ${activeInGroup ? "active" : ""}" type="button" onclick="toggleGroup('${g.name}')" title="${g.name}">
+              <span class="group-ico">${g.icon}</span>
+              <span class="group-name">${g.name}</span>
+              <span class="group-arrow">⌄</span>
+            </button>
+            <div class="nav-children">${items}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleCustomerProfileEdit(editing) {
+      customerProfileEditing = editing;
+      go("customer360");
+    }
+
+    function setPlanBoardView(view) {
+      planBoardView = view;
+      go("planBoard");
+    }
+
+    function setPlanMember(member) {
+      selectedPlanMember = member;
+      go("plan");
+    }
+
+    function setPlanViewMode(mode) {
+      planViewMode = mode;
+      go("plan");
+    }
+
+    function go(id) {
+      const item = groups.flatMap(g => g.items.map(i => ({...i, group: g.name}))).find(i => i.id === id);
+      activePageId = id;
+      renderNav(id);
+      document.getElementById("crumbGroup").textContent = item.group;
+      document.getElementById("crumbTitle").textContent = item.title;
+      document.getElementById("content").innerHTML = `<div class="page active">${pages[id]()}</div>`;
+      window.location.hash = id;
+    }
+
+    function metric(label, value, tone = "primary", icon = "数") {
+      return `<div class="card metric ${tone}"><div class="metric-top"><div><div class="metric-value">${value}</div><div class="metric-label">${label}</div></div><span class="nav-ico">${icon}</span></div></div>`;
+    }
+    function pageHead(title, subtitle, actions = "") {
+      return `<div class="page-head"><div><h1 class="page-title">${title}</h1><p class="page-subtitle">${subtitle}</p></div><div class="actions">${actions}</div></div>`;
+    }
+    function section(title, body, actions = "") {
+      return `<section class="section"><div class="section-head"><span class="section-title">${title}</span><div class="actions">${actions}</div></div><div class="section-body">${body}</div></section>`;
+    }
+    function table(headers, data) {
+      return `<div class="table-wrap"><table><thead><tr>${headers.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${data.map(r => `<tr>${r.map(c => `<td>${formatCell(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    }
+    function formatCell(c) {
+      const s = String(c);
+      if (["已发布","已上架","已完成","已处理","生效","启用","通过","成交客户","续保客户","已接入","成功","承保通过","已回执","已同步","已回传","已传输","已生成"].includes(s)) return `<span class="tag success">${s}</span>`;
+      if (["审核中","待办","进行中","待处理","意向客户","中","同步中","待校验","待回执","待承保","待补充","待回传"].includes(s)) return `<span class="tag warning">${s}</span>`;
+      if (["紧急","高","逾期","驳回","流失客户","异常待处理"].includes(s)) return `<span class="tag danger">${s}</span>`;
+      if (["草稿","潜在客户","待发布"].includes(s)) return `<span class="tag muted">${s}</span>`;
+      if (s.startsWith("￥") || /^\d/.test(s)) return s;
+      return s;
+    }
+    function bars(labels = ["周一","周二","周三","周四","周五","周六","周日"], values = [62,78,55,84,69,92,73]) {
+      return `<div class="chart-bars">${labels.map((l,i)=>`<div class="bar ${i%2 ? "alt" : ""}"><div class="bar-fill" style="height:${values[i]}%"></div><span>${l}</span></div>`).join("")}</div>`;
+    }
+    function planBoardActions(active) {
+      return `<div class="seg"><button class="${active === "personal" ? "on" : ""}" onclick="setPlanBoardView('personal')">个人</button><button class="${active === "team" ? "on" : ""}" onclick="setPlanBoardView('team')">团队</button></div><button class="btn primary" onclick="go('plan')">查看日历详情</button><button class="btn">生成周报</button><button class="btn">导出明细</button>`;
+    }
+    function lineTrend(labels, values) {
+      const w = 760, h = 220, left = 50, right = 24, top = 22, bottom = 34;
+      const max = 100;
+      const points = values.map((v, i) => {
+        const x = left + i * ((w - left - right) / (values.length - 1));
+        const y = top + (max - v) / max * (h - top - bottom);
+        return { x, y, v, label: labels[i] };
+      });
+      const path = points.map((p, i) => `${i ? "L" : "M"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+      const grid = [100,75,50,25,0].map(v => {
+        const y = top + (max - v) / max * (h - top - bottom);
+        return `<line class="grid-line" x1="${left}" y1="${y}" x2="${w - right}" y2="${y}"></line><text x="10" y="${y + 4}">${v}%</text>`;
+      }).join("");
+      return `<div class="line-chart"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="近7天完成率趋势">${grid}<path class="trend-line" d="${path}"></path>${points.map((p,i)=>`<circle class="point ${p.v < 40 ? "danger" : p.v < 80 ? "warn" : ""}" cx="${p.x}" cy="${p.y}" r="5"></circle><text x="${p.x - 12}" y="${p.y - 12}">${p.v}%</text><text x="${p.x - 14}" y="${h - 8}">${p.label}</text>`).join("")}</svg></div>`;
+    }
+    function typeDistribution() {
+      const rows = [
+        ["拜访", 22, "#4096ff", 58],
+        ["电话", 38, "#52c41a", 84],
+        ["会议", 8, "#f0a72f", 18],
+        ["活动", 4, "#f56c6c", 9],
+        ["生日关怀", 4, "#eb7aa8", 9],
+        ["签约", 5, "#8756d8", 11],
+        ["续期", 4, "#18b6b2", 9],
+        ["保全", 3, "#8b929b", 7]
+      ];
+      return `<div class="type-bars">${rows.map(r=>`<div class="type-row"><div class="type-row-head"><span>${r[0]}</span><strong>${r[1]}次</strong></div><div class="progress"><span style="width:${r[3]}%; background:${r[2]}"></span></div></div>`).join("")}</div>`;
+    }
+
+    function pageDashboard() {
+      return `
+        ${pageHead("工作台", "汇总客户线索、投保作业、平台数据、内容触达、跟进提醒与今日计划，帮助代理人判断优先级并快速进入下一步动作。", `<button class="btn primary" onclick="openDrawer('投保作业入口', renderApplicationData())">投保作业入口</button><button class="btn" onclick="go('platformIntegration')">四大平台综合数据</button><button class="btn" onclick="go('customerBoard')">查看经营看板</button>`)}
+        ${section("展业效能", `<div class="funnel">
+          ${["内容触达|12.8万|分享与早报触点|primary","访客访问|8,420|阅读、名片与方案浏览|success","客户沉淀|2,386|进入客户池|warning","完成拜访|786|形成线下动作|danger"].map(x=>{const a=x.split("|");return `<div class="stage"><span class="tag">${a[0]}</span><strong>${a[1]}</strong><small>${a[2]}</small><div class="progress ${a[3]}"><span style="width:${55+Math.random()*35}%"></span></div></div>`}).join("")}
+        </div>`, `<button class="btn text" onclick="go('customerBoard')">转化分析</button>`)}
+        <div class="grid cols-6">${[
+          metric("客户总数","2,386","primary","客"), metric("投保作业","42","success","投"), metric("平台同步","2,486","info","同"),
+          metric("本月新客","+126","warning","新"), metric("内容转发","16,892","primary","转"), metric("待处理提醒","12","danger","醒")
+        ].join("")}</div>
+        <div class="grid layout-16-8">
+          <div class="grid">
+            ${section("今日工作计划", timeline(rows.plans), `<button class="btn primary" onclick="openModal('新建计划', renderPlanForm())">新建计划</button>`)}
+          </div>
+          <div class="grid">
+            ${section("最新访客", list(["微信访客A · 浏览智能名片 3 次","陈先生 · 多次查看计划书对比","匿名访客 · 阅读养老专题","王女士 · 收藏重疾险科普"]), `<button class="btn text" onclick="go('visitors')">查看全部</button>`)}
+            ${section("快捷操作", `<div class="grid cols-3">
+              <button class="btn" onclick="go('card')">编辑名片</button><button class="btn" onclick="go('moments')">发朋友圈</button><button class="btn" onclick="go('customers')">客户管理</button>
+            </div>`)}
+          </div>
+        </div>
+        <div class="grid layout-16-8">
+          <div class="grid">
+            ${section("投保作业概览", `<div class="grid cols-4">${[
+              metric("今日投保件数","18","primary","件"),
+              metric("承保通过","11","success","承"),
+              metric("待回执","5","warning","回"),
+              metric("异常待处理","2","danger","异")
+            ].join("")}</div><div style="height:16px"></div>${table(["客户","产品方案","投保阶段","更新时间","关联动作"], [
+              ["陈先生","重疾保障计划","承保通过","10:22","更新客户360"],
+              ["钱先生","传家终身寿","待回执","09:48","生成提醒"],
+              ["张女士","如意享养老年金","待承保","09:20","跟进计划书"],
+              ["王先生","医疗保障方案","异常待处理","08:56","补充资料"]
+            ])}`, `<button class="btn text" onclick="openDrawer('投保作业入口', renderApplicationData())">查看投保详情</button>`)}
+            ${section("四大平台综合数据", `<div class="grid cols-3">${[
+              metric("平台同步总量","2,486","primary","同"),
+              metric("客户数据回传","856","success","客"),
+              metric("保单服务回传","624","info","单")
+            ].join("")}</div><div style="height:16px"></div>${table(["平台","今日回传","主要内容","最近同步"], [
+              ["统一客户平台","856条","客户基础信息、标签、关系链","10:30"],
+              ["保单服务平台","624条","保单状态、续期、理赔进度","10:18"],
+              ["营销活动平台","508条","活动报名、签到、触达结果","10:05"],
+              ["投保作业平台","498条","投保进度、承保结果、回执状态","09:56"]
+            ])}`, `<button class="btn text" onclick="go('platformIntegration')">进入对接页面</button>`)}
+          </div>
+          <div class="grid">
+            ${section("平台回传摘要", `<div class="list">
+              <div class="list-item"><div><div class="list-title">营销活动回传 508 条</div><div class="list-meta"><span>健康讲座签到、活动转化结果</span></div></div><button class="btn text" onclick="go('platformIntegration')">查看</button></div>
+              <div class="list-item"><div><div class="list-title">投保作业回传 498 条</div><div class="list-meta"><span>投保进度、承保结果、回执状态</span></div></div><button class="btn text" onclick="openDrawer('投保作业入口', renderApplicationData())">查看</button></div>
+              <div class="list-item"><div><div class="list-title">最近同步时间 10:30</div><div class="list-meta"><span>统一客户平台同步完成</span></div></div><button class="btn text" onclick="openDrawer('同步日志', renderPlatformSyncLog())">日志</button></div>
+            </div>`)}
+          </div>
+        </div>`;
+    }
+    function timeline(data) {
+      return `<div class="timeline">${data.map(r=>`<div class="timeline-item"><div class="time">${r[0]}</div><div class="dot"></div><div><div class="item-title"><span class="tag">${r[1]}</span>${r[3]}<span>${formatCell(r[4])}</span></div><div class="item-sub">${r[2] === "-" ? "内部事项" : r[2]}</div></div></div>`).join("")}</div>`;
+    }
+    function list(items) {
+      return `<div class="list">${items.map((it,i)=>`<div class="list-item"><div><div class="list-title">${it}</div><div class="list-meta"><span>${i+1}小时前</span><span>系统记录</span></div></div><button class="btn text" onclick="openDrawer('详情', renderGenericDetail('${it}'))">查看</button></div>`).join("")}</div>`;
+    }
+    function customerIntegrationEntry() {
+      return section("客户经营数据对接入口", `<div class="grid cols-2">
+        <div class="card metric">
+          <div class="list-title">四大平台对接</div>
+          <p class="item-sub" style="margin:8px 0 14px">汇聚客户、保单、活动、投保平台回传数据，支撑客户画像和经营分析。</p>
+          <button class="btn primary" onclick="go('platformIntegration')">查看对接数据</button>
+        </div>
+        <div class="card metric">
+          <div class="list-title">投保功能对接</div>
+          <p class="item-sub" style="margin:8px 0 14px">展示客户投保进度、承保结果、回执状态和异常待处理信息。</p>
+          <button class="btn primary" onclick="openDrawer('投保功能对接', renderApplicationData())">查看投保数据</button>
+        </div>
+      </div>`);
+    }
+    function pageContentList(title, subtitle, listTitle, data, labels, values, detailTitle) {
+      const withActions = data.map(r => [...r, `<div class="table-actions"><button class="btn primary" onclick="openDrawer('${detailTitle}', renderArticleDetail())">查看详情</button><button class="btn" onclick="openModal('复制分享链接', renderShareLink('${r[0]}'))">复制分享链接</button></div>`]);
+      return `
+        ${pageHead(title, subtitle)}
+        <div class="grid cols-4">${labels.map((l,i)=>metric(l, values[i], ["primary","success","warning","danger"][i], ["总","阅","转","时"][i])).join("")}</div>
+        ${section("本周传播趋势", bars())}
+        ${section(listTitle, table(["标题","分类","状态","推送时间","阅读量","转发量","操作"], withActions), `<input class="control" placeholder="搜索标题"><button class="btn">筛选</button>`)}
+      `;
+    }
+    function pageMoments() {
+      return `
+        ${pageHead("朋友圈助手", "提供保险科普、产品亮点、客户案例和节日文案，支持一键转发并沉淀传播数据。", `<button class="btn primary">生成转发文案</button>`)}
+        <div class="grid cols-4">${[metric("素材总数","326","primary","素"),metric("本月转发","8,216","success","转"),metric("触达客户","3,580","warning","达"),metric("线索回流","218","info","线")].join("")}</div>
+        ${section("内容筛选", `<div class="filters" style="justify-content:flex-start"><span class="tag">保险科普</span><span class="tag warning">产品亮点</span><span class="tag success">客户案例</span><span class="tag info">节日文案</span><input class="control" placeholder="搜索标题或标签"></div>`)}
+        ${section("朋友圈素材", `<div class="grid cols-3">${rows.content.slice(0,3).map(r=>`<div class="card metric"><div class="list-title">${r[0]}</div><div class="list-meta"><span>${r[1]}</span><span>阅读 ${r[3]}</span><span>转发 ${r[4]}</span></div><p class="item-sub" style="margin:12px 0">适合在客户经营、节日触达和产品沟通场景中转发。</p><button class="btn primary" onclick="openDrawer('内容详情', renderArticleDetail())">查看并转发</button></div>`).join("")}</div>`)}
+      `;
+    }
+    function pageSmartCard() {
+      return `
+        ${pageHead("智能名片", "编辑代理人个人信息、服务数据、专业形象和分享素材，并查看访客访问记录。", `<button class="btn primary" onclick="openModal('名片预览', renderCardPreview())">预览名片</button><button class="btn" onclick="openDrawer('名片分享', renderSharePanel())">分享设置</button>`)}
+        <div class="grid layout-16-8">
+          <div class="grid">
+            ${section("基础信息", form(["姓名","职称","公司","手机号","微信号","邮箱","所在地区","个性签名"]))}
+            ${section("专业信息", `<div class="grid cols-3">${metric("从业年限","8年","primary","年")}${metric("服务客户","386位","success","客")}${metric("累计保额","3.2亿","warning","额")}</div>`)}
+            ${section("访客记录", table(["访客","时间","来源","行为"], [["陈先生","04-15 10:30","微信","浏览名片"],["微信访客A","04-15 09:18","朋友圈","点击咨询"],["王女士","04-14 19:22","客户转发","保存联系方式"]]))}
+          </div>
+          <div>${renderCardPreview()}</div>
+        </div>`;
+    }
+    function pageVisitors() {
+      const visitorRows = rows.visitors.map(r => [...r.slice(0,5), renderVisitorAction(r)]);
+      return `
+        ${pageHead("访客管理", "查看留存微信ID的访客来源、行为轨迹和意向信号，支持标记、跟进、转化与合并客户。")}
+        <div class="grid cols-4">${[metric("访客总数","8,420","primary","访"),metric("高意向访客","286","danger","高"),metric("今日新增","72","success","新"),metric("已转客户","1,036","warning","转")].join("")}</div>
+        ${section("访客列表", table(["访客","来源","行为","停留时长","意向","操作"], visitorRows))}
+      `;
+    }
+    function renderVisitorAction(row) {
+      const [visitor, source, behavior, duration, intent, action] = row;
+      const traceButton = `<button class="btn" onclick="openDrawer('访客轨迹', renderVisitorTrace())">查看轨迹</button>`;
+      if (action === "转意向客户") return `<div class="table-actions"><button class="btn primary" onclick="openModal('转化意向客户', renderCustomerForm())">转意向客户</button>${traceButton}</div>`;
+      if (action === "联系客户") return `<div class="table-actions"><button class="btn primary" onclick="showToast('已复制${visitor}的微信号/电话号码')">联系客户</button>${traceButton}</div>`;
+      if (action === "标记跟进") return `<div class="table-actions"><button class="btn primary" onclick="showToast('${visitor}已标记为跟进')">标记跟进</button>${traceButton}</div>`;
+      if (action === "查看轨迹") return `<div class="table-actions"><button class="btn primary" onclick="openDrawer('访客轨迹', renderVisitorTrace())">查看轨迹</button></div>`;
+      return `<div class="table-actions"><button class="btn primary">${action}</button>${traceButton}</div>`;
+    }
+    function pageCustomers() {
+      return `
+        ${pageHead("客户管理", "管理名下客户信息、标签、等级、关系链和跟进闭环，支持新增、编辑、合并与360视图查看。", `<button class="btn primary" onclick="openModal('新建客户', renderCustomerForm())">新建客户</button><button class="btn" onclick="openModal('客户合并', renderMergePanel())">客户合并</button>`)}
+        <div class="grid cols-6">${[metric("客户总数","2,386","primary","总"),metric("潜在客户","628","info","潜"),metric("意向客户","742","warning","意"),metric("成交客户","816","success","成"),metric("续保客户","168","primary","续"),metric("流失客户","32","danger","流")].join("")}</div>
+        ${customerIntegrationEntry()}
+        ${section("客户列表", table(["客户","电话","转化阶段","跟进状态","等级","标签","保单","总保费","来源","最近联系"], rows.customers), `<input class="control" placeholder="搜索姓名/电话"><button class="btn">筛选</button>`)}
+      `;
+    }
+    function pageCustomer360() {
+      return `
+        ${pageHead("客户360视图", "整合客户基础信息、家庭信息、保单、互动轨迹、服务记录和保障缺口洞察。", `<button class="btn primary" onclick="toggleCustomerProfileEdit(${customerProfileEditing ? "false" : "true"})">${customerProfileEditing ? "保存客户" : "编辑客户"}</button>${customerProfileEditing ? `<button class="btn" onclick="toggleCustomerProfileEdit(false)">取消编辑</button>` : ""}<button class="btn" onclick="openModal('新增跟进记录', renderPlanForm())">记录跟进</button>`)}
+        <div class="grid layout-16-8">
+          <div class="grid">
+            ${section("客户信息", `<div class="grid cols-3">${metric("客户等级","5星","warning","星")}${metric("保单数量","3张","primary","单")}${metric("家庭成员","4人","success","家")}</div><div style="height:16px"></div>${renderCustomerProfileInfo()}`)}
+            ${section("保障缺口洞察", `<div class="grid cols-3">${metric("健康保障缺口","62万","danger","健")}${metric("养老储备缺口","118万","warning","养")}${metric("教育金缺口","46万","info","教")}</div>`, `<button class="btn primary" onclick="openModal('家庭保障缺口分析', renderFamilyGapAnalysis())">家庭保障缺口分析</button>`)}
+            ${section("互动轨迹", timeline([["04-15","内容","张女士","阅读养老规划文章","已完成"],["04-14","方案","张女士","查看年金计划书","进行中"],["04-12","服务","张女士","保单周年日回访","已完成"]]))}
+          </div>
+          <div class="grid">
+            ${customerIntegrationEntry()}
+            ${section("保单信息", table(["保单号","产品名称","年缴保费","保额","状态"], [["PZ20230118","如意享养老年金","￥32,000","￥680,000","生效"],["PZ20210406","重疾保障计划","￥16,600","￥500,000","生效"]]))}
+            ${section("家庭关系", list(["配偶：王先生，成交客户","子女：王小雨，教育金规划","父母：王母，医疗保障关注"]))}
+          </div>
+        </div>`;
+    }
+    function pageCustomerBoard() {
+      if (customerBoardTeamView) return renderCustomerBoardTeam();
+      return `
+        ${pageHead("客户经营看板", "按代理人、团队、时间维度分析访客、客户、跟进、转化和成交情况。", `<div class="board-header-tools"><button class="btn primary">导出数据</button><button class="btn" onclick="toggleCustomerBoardView(true)">切换团队视角</button></div>`)}
+        <div class="grid cols-5">${[metric("客户总量","2,386","primary","客"),metric("新增客户","126","success","新"),metric("跟进完成率","82%","warning","跟"),metric("转化率","18.6%","info","转"),metric("成交保费","268万","success","费")].join("")}</div>
+        ${customerIntegrationEntry()}
+        <div class="grid cols-2">${section("客户生命周期分布", bars(["获客","意向","面谈","方案","成交","续期"], [88,72,54,42,31,38]))}${section("热门触达内容", table(["标题","阅读","转发"], rows.content.map(r=>[r[0],r[3],r[4]])))}</div>
+        ${section("团队客户经营明细", table(["成员","客户数","拜访数","跟进完成率","成交保费"], [["李明","386","78","86%","68万"],["周婷","342","64","81%","54万"],["陈立","298","59","79%","47万"]]))}
+      `;
+    }
+
+    function toggleCustomerBoardView(teamView) {
+      customerBoardTeamView = teamView;
+      go("customerBoard");
+    }
+
+    function renderCustomerBoardTeam() {
+      return `
+        ${pageHead("第一营业区客户经营看板", "团队长视角汇总成员客户经营、触达转化、拜访跟进与产能指标。", `<div class="board-header-tools"><select class="board-select"><option>第一营业区</option><option>精英一部</option><option>浦东团队</option></select><button class="btn primary">导出团队看板</button><button class="btn" onclick="toggleCustomerBoardView(false)">切换个人视角</button></div>`)}
+        <div class="grid cols-4">${[
+          metric("团队成员","24","primary","人"),
+          metric("团队客户总数","3,826","success","客"),
+          metric("团队访客总数","12,680","info","访"),
+          metric("团队拜访数","486","warning","拜")
+        ].join("")}</div>
+        <div class="grid cols-4">${[
+          metric("访客转化率","31.8%","warning","转"),
+          metric("团队总保费","386万","success","费"),
+          metric("团队总保单数","128份","primary","单"),
+          metric("平均完成率","81%","info","率")
+        ].join("")}</div>
+        ${customerIntegrationEntry()}
+        <div class="grid cols-2">
+          ${section("客户转化阶段分布", bars(["潜在","意向","面谈","方案","成交","续期"], [86,74,58,46,38,42]))}
+          ${section("客户来源分布", renderSourceDistribution())}
+        </div>
+        <div class="grid cols-2">
+          ${section("内容传播效果", renderTeamContentStats())}
+          ${section("跟进状态分布", renderFollowRings())}
+        </div>
+        ${section("团队成员客户数据", table(["姓名","客户数","访客数","拜访数","任务完成率","本月保费","操作"], [
+          ["李明","386","1,240","78","86%","68万","查看详情"],
+          ["周婷","342","1,086","64","81%","54万","查看详情"],
+          ["陈立","298","924","59","79%","47万","查看详情"],
+          ["王敏","276","836","52","76%","39万","查看详情"]
+        ]))}
+      `;
+    }
+
+    function renderSourceDistribution() {
+      const sources = [
+        ["朋友圈文章", 65, "480人", "primary"],
+        ["每日早报", 43, "320人", "success"],
+        ["智能名片", 28, "210人", "warning"],
+        ["计划书分享", 20, "150人", "danger"],
+        ["其他来源", 14, "100人", "info"]
+      ];
+      return `<div>${sources.map(([name, pct, value, tone]) => `<div class="source-item"><div class="source-row"><span>${name}</span><strong>${value}</strong></div><div class="progress ${tone}"><span style="width:${pct}%"></span></div></div>`).join("")}</div>`;
+    }
+
+    function renderTeamContentStats() {
+      return `<div class="content-stats">
+        <div class="content-stat-row"><span>总阅读量</span><strong class="primary-text">238,600</strong></div>
+        <div class="content-stat-row"><span>总转发量</span><strong class="success-text">42,180</strong></div>
+        <div class="content-stat-row"><span>平均停留时长</span><strong class="warning-text">68秒</strong></div>
+        <div class="content-stat-row"><span>内容转化（阅读→联系）</span><strong class="danger-text">9.6%</strong></div>
+        <div style="height:8px"></div>
+        ${table(["热门内容","阅读","转发"], [["养老规划的三个关键账户","18,260","2,416"],["春季健康风险提示","16,880","2,032"],["重疾险配置误区说明","14,905","1,714"]])}
+      </div>`;
+    }
+
+    function renderFollowRings() {
+      return `<div class="follow-rings">
+        ${[
+          ["待跟进","186","var(--danger)"],
+          ["跟进中","420","var(--primary)"],
+          ["已成交","358","var(--success)"],
+          ["暂搁置","296","var(--subtle)"]
+        ].map(([name, value, color]) => `<div class="follow-ring"><div class="ring" style="border-color:${color}">${value}</div><span>${name}</span></div>`).join("")}
+      </div>`;
+    }
+    function pageReminders() {
+      return `
+        ${pageHead("提醒中心", "集中处理生日、续期、跟进和触达建议，支持话术模板、短信发送、加入计划和忽略原因记录。")}
+        <div class="grid cols-4">${[metric("待处理","12","warning","待"),metric("生日提醒","5","info","生"),metric("续期提醒","4","warning","续"),metric("触达建议","9","primary","达")].join("")}</div>
+        ${section("提醒列表", `<div class="seg"><span class="on">全部</span><span>生日</span><span>续期</span><span>跟进</span><span>触达建议</span></div><div style="height:14px"></div>${renderReminderList()}`)}
+      `;
+    }
+    function renderReminderList() {
+      const reminders = [
+        { type: "生日提醒", customer: "张女士", age: "42岁", title: "张女士生日提醒，建议发送生日祝福卡片", meta: "1小时前 · 系统记录" },
+        { type: "续期提醒", customer: "王先生", age: "45岁", title: "王先生医疗险即将续期，保费 ￥6,800", meta: "2小时前 · 续期任务" },
+        { type: "跟进", customer: "赵女士", age: "39岁", title: "赵女士高频浏览重疾险文章，建议主动联系", meta: "3小时前 · 触达线索" },
+        { type: "触达建议", customer: "陈先生", age: "48岁", title: "陈先生方案对比页停留较长，建议安排拜访", meta: "5小时前 · 访客行为" }
+      ];
+      return `<div class="reminder-list">${reminders.map(r=>`<div class="reminder-item"><div><div class="list-title">${r.title}</div><div class="list-meta"><span>${r.meta}</span><span>${r.customer} ${r.age}</span></div></div><div class="reminder-actions"><button class="btn primary" onclick="openModal('处理提醒', renderReminderProcess('${r.type}', '${r.customer}', '${r.age}'))">处理</button><button class="btn" onclick="openModal('忽略提醒', renderIgnoreReminder('${r.title}'))">忽略</button></div></div>`).join("")}</div>`;
+    }
+    function pagePlan() {
+      const plans = memberPlanRows[selectedPlanMember] || rows.plans;
+      const memberOptions = planMemberNames.map(name => `<option value="${name}" ${name === selectedPlanMember ? "selected" : ""}>${name}</option>`).join("");
+      return `
+        ${pageHead("工作计划", `当前查看：${selectedPlanMember}的工作计划，支持日、周、月视图管理会议、拜访、培训、服务、续收、活动和增员计划。`, `<button class="btn primary" onclick="openModal('新建计划', renderPlanForm())">新建计划</button><label class="member-picker">团队成员<select onchange="setPlanMember(this.value)" aria-label="团队成员">${memberOptions}</select></label>`)}
+        ${section("计划视图", `<div class="filters" style="justify-content:space-between"><div class="seg"><button class="${planViewMode === "day" ? "on" : ""}" onclick="setPlanViewMode('day')">日视图</button><button class="${planViewMode === "week" ? "on" : ""}" onclick="setPlanViewMode('week')">周视图</button><button class="${planViewMode === "month" ? "on" : ""}" onclick="setPlanViewMode('month')">月视图</button></div><input class="control" type="date" value="2026-04-15"></div><div style="height:16px"></div>${renderPlanView(plans)}`)}
+        ${section("近期历史记录", table(["日期","时间","类型","客户","内容","完成情况","状态"], [["04-14","10:00","拜访","王先生",`${selectedPlanMember}完成保单周年服务`,"已记录服务纪要","已完成"],["04-13","15:30","电话","赵女士",`${selectedPlanMember}沟通重疾方案`,"客户需补充预算","已完成"],["04-12","09:30","会议","-",`${selectedPlanMember}参与团队经营复盘`,"形成下周计划","已完成"]]))}
+      `;
+    }
+    function renderPlanView(plans) {
+      if (planViewMode === "week") return renderWeekPlan(plans);
+      if (planViewMode === "month") return renderMonthPlan(plans);
+      return timeline(plans);
+    }
+    function renderWeekPlan(plans) {
+      const days = ["周一","周二","周三","周四","周五","周六","周日"];
+      return `<div class="week-plan-grid">${days.map((day, i) => {
+        const dayPlans = i < 5 ? plans.slice(0, Math.max(1, (i % 3) + 1)) : [];
+        return `<div class="week-day"><div class="week-day-head"><span>${day}</span><span>${i + 11}日</span></div>${dayPlans.length ? dayPlans.map(p=>`<div class="mini-plan">${p[0]} ${p[1]}<br>${p[3]}</div>`).join("") : `<div class="item-sub">暂无计划</div>`}</div>`;
+      }).join("")}</div>`;
+    }
+    function renderMonthPlan(plans) {
+      const activeDays = { 2: plans[1], 5: plans[2], 8: plans[0], 12: plans[3], 15: plans[0], 18: plans[1], 22: plans[2], 26: plans[3] };
+      return `<div class="calendar-grid">${Array.from({ length: 35 }, (_, i) => {
+        const day = i + 1;
+        const p = activeDays[day];
+        return `<div class="day-box"><div class="day-num">${day}</div>${p ? `<div class="mini-plan">${p[1]} · ${p[3]}</div>` : ""}</div>`;
+      }).join("")}</div>`;
+    }
+    function pagePlanBoard() {
+      if (planBoardView === "personal") return pagePlanBoardPersonal();
+      return pagePlanBoardTeam();
+    }
+    function pagePlanBoardTeam() {
+      return `
+        ${pageHead("行事历看板", "汇总工作计划、拜访活动、完成率和效能日报/周报/月报，支持团队长查看团队数据。", planBoardActions("team"))}
+        <div class="grid cols-4">${[metric("计划数","186","primary","计"),metric("完成数","153","success","完"),metric("完成率","82%","warning","率"),metric("拜访量","64","info","访")].join("")}</div>
+        <div class="grid cols-2">${section("每日计划完成", bars(["周一","周二","周三","周四","周五"], [68,82,74,91,79]))}${section("工作类型分布", bars(["拜访","电话","会议","服务","续收"], [80,70,46,58,42]))}</div>
+        ${section("团队成员数据", table(["姓名","任务完成","完成率","拜访数","客户数"], [["李明","28/32","88%","16","386"],["周婷","24/30","80%","14","342"],["陈立","21/27","78%","12","298"]]))}
+      `;
+    }
+    function pagePlanBoardPersonal() {
+      const percent = (value, tone = "success") => `<div style="display:inline-flex;align-items:center;gap:10px"><div class="progress ${tone}" style="width:62px"><span style="width:${value}%"></span></div><span>${value}%</span></div>`;
+      return `
+        ${pageHead("李明的行事历看板", "查看个人工作计划、完成率、拜访、电话、会议等行事历执行情况。", planBoardActions("personal"))}
+        <div class="filters" style="justify-content:flex-end"><span class="control">2026-06-11 至 2026-06-17</span></div>
+        <div class="grid cols-6">${[
+          metric("本月计划总数","45","primary","计"),
+          metric("已完成","35","success","完"),
+          metric("完成率","78%","success","率"),
+          metric("本月拜访量","22","info","访"),
+          metric("本月电话量","38","primary","电"),
+          metric("本月会议","8","warning","会")
+        ].join("")}</div>
+        <div class="grid layout-16-8">
+          <div class="grid">
+            ${section("近7天完成率趋势", lineTrend(["04-01","04-02","04-03","04-04","04-05","04-06","04-07"], [83,100,75,83,100,86,20]))}
+            ${section("每日统计", table(["日期","计划数","完成数","完成率","拜访","电话"], [
+              ["04-07","5","1",percent(20,"danger"),"0","1"],
+              ["04-06","7","6",percent(86,"success"),"3","3"],
+              ["04-05","4","4",percent(100,"success"),"2","2"],
+              ["04-04","6","5",percent(83,"success"),"2","3"],
+              ["04-03","8","6",percent(75,"warning"),"3","3"],
+              ["04-02","5","5",percent(100,"success"),"2","3"],
+              ["04-01","6","5",percent(83,"success"),"3","2"]
+            ]), `<button class="btn">导出</button>`)}
+          </div>
+          <div class="grid">
+            ${section("计划类型分布", typeDistribution())}
+            ${section("周度汇总", table(["周次","计划数","完成数","完成率","拜访量","亮点"], [
+              ["第14周(04.01-07)","41","32",percent(78,"warning"),"15","拜访转化率提升"],
+              ["第13周(03.25-31)","38","30",percent(79,"warning"),"12","电话跟进效率高"],
+              ["第12周(03.18-24)","35","25",percent(71,"warning"),"10","新客开拓3人"],
+              ["第11周(03.11-17)","30","26",percent(87,"success"),"14","成功签单2单"]
+            ]), `<button class="btn">导出</button>`)}
+          </div>
+        </div>
+      `;
+    }
+    function pageAI(title, subtitle, chips) {
+      return `
+        ${pageHead(title, subtitle, `<button class="btn primary">语音输入</button>`)}
+        <div class="ai-shell">
+          <div class="ai-side"><div class="list-title">功能卡片</div><div style="height:12px"></div><div class="list">${chips.map(c=>`<button class="btn" style="justify-content:flex-start">${c}</button>`).join("")}</div></div>
+          <div class="ai-chat"><div class="list"><div class="bubble">你好，我可以查询产品条款、解读保险知识，也能提供异议处理话术。</div><div class="bubble user">客户问重疾险和医疗险有什么区别，怎么回答？</div><div class="bubble">可从保障责任、赔付方式和配置顺序三个角度说明，并结合客户预算给出建议话术。</div></div><div class="inputbar"><input placeholder="输入问题，或点击语音按钮"><button class="voice-btn" type="button" title="语音输入" aria-label="语音输入"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><path d="M12 19v3"></path><path d="M8 22h8"></path></svg></button><button class="btn primary">发送</button></div></div>
+        </div>`;
+    }
+    function pageIntentMgmt() {
+      return `
+        ${pageHead("意图管理库", "建立统一可控的意图管理库，对语音、文字输入进行意图解析、分类和路由，实现“用户意图 → AI应用”的精准映射。", `<button class="btn primary" onclick="openModal('新增意图', form(['意图名称','所属分类','触发关键词','目标AI应用']))">新增意图</button><button class="btn" onclick="openDrawer('路由策略详情', renderIntentRouteDetail())">路由策略</button>`)}
+        <div class="grid cols-4">${[
+          metric("已配置意图", "128", "primary", "意"),
+          metric("解析准确率", "96%", "success", "准"),
+          metric("AI应用路由", "12", "info", "路"),
+          metric("待审核规则", "6", "warning", "审")
+        ].join("")}</div>
+        <div class="grid layout-16-8">
+          ${section("语音/文字意图解析测试", `<div class="form-grid">
+            <div class="field" style="grid-column:1/-1"><label>输入内容</label><textarea style="min-height:112px">客户问重疾险和医疗险有什么区别，并希望生成一段朋友圈科普文案。</textarea></div>
+            <div class="field"><label>输入方式</label><select><option>文字输入</option><option>语音转写</option><option>智伴AI对话</option><option>AI保顾采集</option></select></div>
+            <div class="field"><label>解析模型</label><select><option>展业意图识别模型 V2.1</option><option>保险知识问答意图模型</option><option>内容创作意图模型</option></select></div>
+            <div class="actions" style="grid-column:1/-1;justify-content:flex-start"><button class="btn primary" onclick="showToast('已完成意图解析：保险知识问答 + 内容创作，推荐路由至智能问答和智能创作')">解析意图</button><button class="btn">清空</button></div>
+          </div>`, `<button class="btn" onclick="showToast('语音输入已转写并进入意图解析')">语音输入</button>`)}
+          ${section("解析结果", `<div class="list">
+            <div class="list-item"><div><div class="list-title">主意图：保险知识问答</div><div class="list-meta"><span>命中关键词：重疾险、医疗险、区别</span><span>置信度 97%</span></div></div><span class="tag success">路由智能问答</span></div>
+            <div class="list-item"><div><div class="list-title">次意图：内容创作</div><div class="list-meta"><span>命中关键词：朋友圈、科普文案</span><span>置信度 91%</span></div></div><span class="tag success">路由智能创作</span></div>
+            <div class="list-item"><div><div class="list-title">业务标签</div><div class="list-meta"><span>重疾保障、医疗保障、客户教育</span><span>可用于内容推荐与客户跟进</span></div></div><span class="tag">已标注</span></div>
+          </div>`)}
+        </div>
+        ${section("意图分类库", table(["一级分类","二级意图","触发语义/关键词","目标AI应用","置信度阈值","状态"], [
+          ["产品与条款","产品查询/条款解读","产品、责任、免责、等待期、缴费期","智能问答","90%","启用"],
+          ["客户经营","客户跟进建议","客户最近浏览、生日、续期、保障缺口","智伴AI / 客户360视图","88%","启用"],
+          ["内容触达","朋友圈文案生成","朋友圈、海报、早报转发、节日祝福","智能创作 / 内容库管理","85%","启用"],
+          ["保顾规划","KYC采集与缺口分析","家庭结构、收入、资产、养老、教育金","AI保顾","90%","启用"],
+          ["工作管理","计划与提醒","拜访、电话、会议、生日提醒、续期提醒","工作计划 / 提醒中心","86%","启用"],
+          ["训练提升","陪练场景匹配","异议处理、破冰、人设、痛点挖掘","智能陪练","82%","审核中"]
+        ]), `<button class="btn primary" onclick="openModal('维护分类', form(['一级分类','二级意图','关键词','目标AI应用','阈值']))">维护分类</button>`)}
+        <div class="grid layout-16-8">
+          ${section("用户意图到AI应用映射", table(["用户意图","解析来源","路由目标","联动页面","处理方式","优先级"], [
+            ["查询产品责任", "语音/文字/智伴AI", "智能问答", "产品条款问答", "直接进入问答并带入问题", "高"],
+            ["生成朋友圈文案", "文字/智伴AI", "智能创作", "海报与文案生成", "带入场景和客户标签", "高"],
+            ["客户保障规划", "AI保顾采集/客户360", "AI保顾", "KYC表单与方案", "自动回填表单并请求回传", "高"],
+            ["查看客户动态", "访客轨迹/客户经营", "客户360视图", "互动轨迹与跟进记录", "跳转客户档案", "中"],
+            ["安排后续跟进", "提醒中心/工作计划", "工作计划", "新建计划", "生成待办并关联客户", "中"]
+          ]), `<button class="btn" onclick="openDrawer('路由策略详情', renderIntentRouteDetail())">查看路由策略</button>`)}
+          ${section("治理与审核", `<div class="list">
+            <div class="list-item"><div><div class="list-title">意图变更审核</div><div class="list-meta"><span>新增、停用、阈值调整需经运营审核</span></div></div><span class="tag warning">6条待审</span></div>
+            <div class="list-item"><div><div class="list-title">低置信度兜底</div><div class="list-meta"><span>低于阈值时进入智伴AI澄清问题或转人工配置</span></div></div><span class="tag success">已启用</span></div>
+            <div class="list-item"><div><div class="list-title">合规敏感意图拦截</div><div class="list-meta"><span>收益承诺、夸大宣传、违规承保等表达进入审核链路</span></div></div><span class="tag success">已启用</span></div>
+            <div class="list-item"><div><div class="list-title">命中日志留痕</div><div class="list-meta"><span>记录输入来源、命中意图、路由应用、处理结果</span></div></div><span class="tag success">已留痕</span></div>
+          </div>`)}
+        </div>
+        ${section("意图命中日志", table(["时间","输入来源","识别意图","路由AI应用","命中结果","处理状态"], [
+          ["09:18", "智伴AI文字输入", "保险知识问答 / 内容创作", "智能问答、智能创作", "命中", "已完成"],
+          ["10:06", "语音输入", "客户跟进建议", "智伴AI、客户360视图", "命中", "已完成"],
+          ["11:24", "AI保顾采集", "KYC采集与缺口分析", "AI保顾", "命中", "已传输"],
+          ["14:32", "提醒中心", "安排后续跟进", "工作计划", "命中", "已完成"],
+          ["15:10", "智能创作", "合规敏感内容审核", "内容发布审批", "命中", "待处理"]
+        ]))}
+      `;
+    }
+    function renderIntentRouteDetail() {
+      return `
+        <div class="list">
+          <div class="list-item"><div><div class="list-title">精准路由</div><div class="list-meta"><span>按主意图、次意图、客户标签和页面上下文综合判断目标AI应用。</span></div></div><span class="tag success">启用</span></div>
+          <div class="list-item"><div><div class="list-title">多应用联动</div><div class="list-meta"><span>单次输入可同时路由至智能问答、智能创作、AI保顾、工作计划等页面。</span></div></div><span class="tag success">启用</span></div>
+          <div class="list-item"><div><div class="list-title">低置信度澄清</div><div class="list-meta"><span>当主意图置信度低于阈值时，由智伴AI发起追问确认。</span></div></div><span class="tag warning">阈值85%</span></div>
+          <div class="list-item"><div><div class="list-title">治理留痕</div><div class="list-meta"><span>意图命中、路由结果、人工调整和审核结果均保留日志。</span></div></div><span class="tag success">已留痕</span></div>
+        </div>
+        ${table(["策略项","当前配置","说明"], [
+          ["主意图优先", "开启", "优先路由到置信度最高的AI应用"],
+          ["次意图联动", "开启", "对内容生成、客户跟进等复合意图自动补充入口"],
+          ["敏感表达拦截", "开启", "命中合规风险时进入内容审核或提示改写"],
+          ["人工纠偏学习", "开启", "运营人员调整后的分类进入意图库迭代"]
+        ])}
+      `;
+    }
+    function pageAiAdvisor() {
+      return `
+        ${pageHead("AI保顾", "通过语音或文字完成KYC采集，AI识别客户信息并自动回填表单，再匹配智能保顾系统回传的缺口分析、保顾报告与推荐产品，形成完整表单和方案。")}
+        <div class="grid layout-16-8">
+          ${section("语音/文字采集", `<div class="form-grid">
+            <div class="field" style="grid-column:1/-1">
+              <label>客户口述或代理人输入</label>
+              <textarea id="advisorInput" style="min-height:150px">客户张女士，42岁，在上海，夫妻二人，育有一子一女。她希望60岁后每年补充养老现金流15万，两个孩子分别在初中和小学，关注教育金储备。家庭年收入约86万，总资产520万，还有房贷168万。已买重疾50万和养老年金，担心重疾、医疗和家庭收入中断风险。</textarea>
+            </div>
+            <div class="actions" style="grid-column:1/-1;justify-content:flex-start">
+              <button class="btn primary" onclick="simulateAiAdvisorVoice()">语音输入</button>
+              <button class="btn primary" onclick="fillAiAdvisorForm()">AI识别并填入表单</button>
+              <button class="btn" onclick="submitAiAdvisorKyc()">提交智能保顾系统</button>
+            </div>
+          </div>`)}
+          ${section("AI识别结果", `<div class="list" id="advisorExtract">
+            <div class="list-item"><div><div class="list-title">客户身份</div><div class="list-meta"><span>张女士 / 42岁 / 上海</span><span>已识别</span></div></div><span class="tag success">已完成</span></div>
+            <div class="list-item"><div><div class="list-title">家庭结构</div><div class="list-meta"><span>夫妻二人，育有一子一女</span><span>已识别</span></div></div><span class="tag success">已完成</span></div>
+            <div class="list-item"><div><div class="list-title">保障需求</div><div class="list-meta"><span>养老、教育金、重疾医疗、收入中断</span><span>已识别</span></div></div><span class="tag success">已完成</span></div>
+          </div>`)}
+        </div>
+        ${section("KYC表单自动回填", renderAiAdvisorKycForm(), `<button class="btn primary" onclick="fillAiAdvisorForm()">重新识别填表</button>`)}
+        ${section("完整表单与方案", `${table(["方案模块","客户需求","方案建议","数据来源"], [
+          ["健康保障","重疾医疗、收入中断","补充重疾保障计划，提升家庭主要收入责任保障","智能保顾系统传输过来的数据"],
+          ["养老规划","60岁后每年补充现金流15万","配置如意享养老年金，形成长期现金流","智能保顾系统传输过来的数据"],
+          ["子女教育","一名初中、一名小学教育金储备","分阶段配置教育金方案，匹配升学时间","智能保顾系统传输过来的数据"]
+        ])}`)}
+      `;
+    }
+    function renderAiAdvisorKycForm() {
+      const fields = [
+        ["客户姓名", "张女士"],
+        ["年龄", "42岁"],
+        ["所在地区", "上海"],
+        ["家庭构成", "夫妻二人，育有一子一女"],
+        ["养老规划", "60岁后每年补充养老现金流15万"],
+        ["子女教育规划", "一名初中、一名小学，关注教育金储备"],
+        ["疾病与风险规划", "关注重疾、医疗和家庭收入中断风险"],
+        ["家庭年收入", "86万"],
+        ["家庭总资产", "520万"],
+        ["家庭负债", "房贷168万"],
+        ["已购保障", "重疾50万、养老年金、基础医保"],
+        ["应备保障", "重疾、医疗、养老现金流、教育金"]
+      ];
+      return `<div class="form-grid">${fields.map(([label, value], i) => `<div class="field ${i === 3 || i === 4 || i === 5 || i === 6 || i === 10 || i === 11 ? "full" : ""}" style="${i === 3 || i === 4 || i === 5 || i === 6 || i === 10 || i === 11 ? "grid-column:1/-1" : ""}"><label>${label}</label>${String(value).length > 18 ? `<textarea data-advisor-field="${label}">${value}</textarea>` : `<input data-advisor-field="${label}" value="${value}">`}</div>`).join("")}</div>`;
+    }
+    function simulateAiAdvisorVoice() {
+      const input = document.getElementById("advisorInput");
+      if (input) {
+        input.value = "语音识别结果：客户张女士，42岁，上海，夫妻二人有一子一女。希望退休后每年有15万养老补充现金流，孩子教育金需要提前规划。家庭年收入86万，资产520万，房贷168万，已有重疾50万和养老年金，担心重大疾病、医疗费用和家庭收入中断。";
+      }
+      showToast("语音已转文字，AI正在识别KYC字段");
+    }
+    function focusAiAdvisorText() {
+      const input = document.getElementById("advisorInput");
+      if (input) input.focus();
+    }
+    function fillAiAdvisorForm() {
+      const values = {
+        "客户姓名": "张女士",
+        "年龄": "42岁",
+        "所在地区": "上海",
+        "家庭构成": "夫妻二人，育有一子一女",
+        "养老规划": "60岁后每年补充养老现金流15万",
+        "子女教育规划": "一名初中、一名小学，关注教育金储备",
+        "疾病与风险规划": "关注重疾、医疗和家庭收入中断风险",
+        "家庭年收入": "86万",
+        "家庭总资产": "520万",
+        "家庭负债": "房贷168万",
+        "已购保障": "重疾50万、养老年金、基础医保",
+        "应备保障": "重疾、医疗、养老现金流、教育金"
+      };
+      document.querySelectorAll("[data-advisor-field]").forEach(el => {
+        const key = el.getAttribute("data-advisor-field");
+        if (values[key]) el.value = values[key];
+      });
+      showToast("AI已识别客户信息并自动填入KYC表单");
+    }
+    function submitAiAdvisorKyc() {
+      showToast("KYC字段包已传输至智能保顾系统，缺口分析与推荐产品已回传");
+    }
+    function pageCreation() {
+      return `
+        ${pageHead("智能创作", "提供多场景AI海报生成，支持对话式生成与模板库选择，完成文案、图片、配色、二维码、团队标识、合规审核与内容库入库。", `<button class="btn primary" onclick="openModal('生成海报', renderPosterGenerationPanel())">生成海报</button><button class="btn" onclick="go('contentMgmt')">内容库管理</button>`)}
+        <div class="grid layout-16-8">
+          ${section("对话式生成", `<div class="form-grid">
+            <div class="field" style="grid-column:1/-1"><label>生成需求</label><textarea style="min-height:118px">为高净值家庭客户生成一张养老规划主题海报，风格专业温暖，突出长期现金流、家庭责任和风险保障，适合分享到朋友圈。</textarea></div>
+            <div class="field"><label>场景</label><select><option>养老规划</option><option>重疾保障</option><option>子女教育</option><option>节日祝福</option><option>活动邀约</option></select></div>
+            <div class="field"><label>风格</label><select><option>专业温暖</option><option>清新简洁</option><option>高端商务</option><option>节日喜庆</option></select></div>
+            <div class="actions" style="grid-column:1/-1;justify-content:flex-start"><button class="btn primary" onclick="showToast('AI已根据场景和风格生成海报草稿')">生成海报草稿</button><button class="btn">清空重写</button></div>
+          </div>`)}
+          ${section("模板库选择", `<div class="grid cols-2">
+            ${["养老规划","重疾保障","子女教育","节日祝福"].map((x,i)=>`<div class="card metric"><span class="tag ${["","danger","warning","success"][i]}">${x}</span><div class="poster" style="height:148px;margin-top:12px"><strong>${x}海报模板</strong><span>场景化文案 · 可替换图片 · 可调配色</span></div><button class="btn primary" style="margin-top:12px">使用模板</button></div>`).join("")}
+          </div>`)}
+        </div>
+        ${section("分类与场景筛选", `<div class="filters" style="justify-content:flex-start">
+          <span class="tag">养老规划</span><span class="tag danger">重疾保障</span><span class="tag warning">教育金</span><span class="tag success">节日祝福</span><span class="tag info">活动邀约</span>
+          <span class="tag">专业温暖</span><span class="tag">高端商务</span><span class="tag">清新简洁</span>
+          <input class="control" placeholder="搜索模板、场景、风格">
+        </div>`)}
+        <div class="grid layout-16-8">
+          ${section("海报编辑与预览", renderPosterEditor(), `<button class="btn primary" onclick="openModal('海报预览', renderPosterPreview())">预览</button>`)}
+          ${section("生成后操作", `<div class="list">
+            <div class="list-item"><div><div class="list-title">高清下载</div><div class="list-meta"><span>PNG / JPG / PDF</span></div></div><button class="btn text" onclick="showToast('海报高清文件已生成')">下载</button></div>
+            <div class="list-item"><div><div class="list-title">二维码添加</div><div class="list-meta"><span>可绑定名片、活动页、计划书</span></div></div><button class="btn text">添加</button></div>
+            <div class="list-item"><div><div class="list-title">团队标识植入</div><div class="list-meta"><span>第一营业区</span></div></div><button class="btn text">应用</button></div>
+            <div class="list-item"><div><div class="list-title">分享渠道</div><div class="list-meta"><span>微信、朋友圈、企业微信</span></div></div><button class="btn text" onclick="openDrawer('分享渠道', renderPosterSharePanel())">分享</button></div>
+          </div>`)}
+        </div>
+        ${section("自动审核与内容库打通", table(["海报标题","场景","审核结果","风险提示","入库状态","操作"], [
+          ["养老规划长期现金流海报","养老规划","通过","已规避收益承诺表述","已入内容库",`<button class="btn text" onclick="go('contentMgmt')">查看内容库</button>`],
+          ["重疾保障家庭责任海报","重疾保障","审核中","等待合规词校验","待入库",`<button class="btn text" onclick="openDrawer('审核详情', renderPosterAuditPanel())">查看审核</button>`],
+          ["教育金规划邀约海报","子女教育","通过","风险提示已补充","已入内容库",`<button class="btn text" onclick="go('contentMgmt')">查看内容库</button>`]
+        ]))}
+      `;
+    }
+    function pageCoach() {
+      return `
+        ${pageHead("智能陪练", "模拟社交破冰、人设塑造、痛点挖掘和异议应对场景，提供实时评价与话术优化。", `<button class="btn primary">开始陪练</button><button class="btn">查看评估报告</button>`)}
+        <div class="grid cols-4">${["社交破冰模拟","人设塑造","痛点挖掘提问模拟","异议应对"].map((x,i)=>`<div class="card metric"><span class="tag">${x}</span><div class="metric-value" style="margin-top:16px">${[92,88,84,79][i]}分</div><div class="metric-label">最近训练评分</div><button class="btn primary" style="margin-top:14px">进入训练</button></div>`).join("")}</div>
+        ${section("训练记录", table(["场景","客户画像","训练时长","评分","建议"], [["痛点挖掘","新婚家庭","12分钟","84","增加开放式提问"],["异议应对","预算敏感客户","9分钟","79","先共情再解释"],["社交破冰","企业主","8分钟","92","保持专业可信"]]))}
+      `;
+    }
+    function pageCoachMgmt() {
+      return `
+        ${pageHead("陪练管理", "支持陪练场景拓展、场景配置、AI话术建议和多维训练评估，供内勤配置训练内容并查看训练效果。", `<button class="btn primary" onclick="openModal('新增陪练场景', renderCoachScenarioForm())">新增场景</button><button class="btn" onclick="openDrawer('训练评估配置', renderCoachAssessmentConfig())">评估配置</button>`)}
+        <div class="grid cols-4">${[
+          metric("陪练场景","32","primary","景"),
+          metric("启用场景","26","success","启"),
+          metric("话术建议","148","info","话"),
+          metric("平均评分","86分","warning","评")
+        ].join("")}</div>
+        ${section("场景拓展", `<div class="grid cols-4">${[
+          ["社交破冰","宝妈、企业主、年轻白领","已启用"],
+          ["人设塑造","专业顾问、长期服务、家庭保障","已启用"],
+          ["痛点挖掘","养老、教育、重疾、医疗","已启用"],
+          ["异议应对","预算敏感、产品质疑、拖延决策","配置中"]
+        ].map(([name, desc, status], i)=>`<div class="card metric"><span class="tag ${i === 3 ? "warning" : "success"}">${status}</span><div class="list-title" style="margin-top:12px">${name}</div><p class="item-sub" style="margin-top:8px">${desc}</p><button class="btn primary" style="margin-top:14px" onclick="openModal('${name}场景配置', renderCoachScenarioForm('${name}'))">配置场景</button></div>`).join("")}</div>`)}
+        <div class="grid layout-16-8">
+          ${section("配置和话术建议", table(["场景","客户画像","训练目标","AI话术建议","状态"], [
+            ["社交破冰","企业主客户","建立可信专业形象","先从企业经营风险和家庭责任切入，避免直接推产品","已启用"],
+            ["痛点挖掘","新婚家庭","识别教育和医疗保障需求","用开放式问题了解家庭现金流、父母责任和子女规划","已启用"],
+            ["异议应对","预算敏感客户","处理保费压力异议","先共情预算压力，再拆解风险优先级和缴费弹性","配置中"],
+            ["人设塑造","高净值客户","强化长期服务心智","突出长期陪伴、资产传承和家庭风险管理经验","已启用"]
+          ]), `<button class="btn primary" onclick="openDrawer('AI话术建议', renderCoachScriptAdvice())">生成话术建议</button>`)}
+          ${section("多维训练评估", `<div class="list">
+            <div class="list-item"><div><div class="list-title">开场破冰能力</div><div class="list-meta"><span>平均 88 分</span><span>关注自然度和客户回应质量</span></div></div><span class="tag success">良好</span></div>
+            <div class="list-item"><div><div class="list-title">需求挖掘深度</div><div class="list-meta"><span>平均 82 分</span><span>关注开放式提问和追问质量</span></div></div><span class="tag warning">提升中</span></div>
+            <div class="list-item"><div><div class="list-title">异议处理完整度</div><div class="list-meta"><span>平均 79 分</span><span>关注共情、解释、下一步动作</span></div></div><span class="tag warning">提升中</span></div>
+            <div class="list-item"><div><div class="list-title">合规表达</div><div class="list-meta"><span>平均 93 分</span><span>关注承诺性表述和风险提示</span></div></div><span class="tag success">稳定</span></div>
+          </div>`)}
+        </div>
+        ${section("训练评估明细", table(["代理人","训练场景","客户画像","训练次数","综合评分","主要建议"], [
+          ["李明","痛点挖掘","新婚家庭","8","84","增加开放式问题，减少产品先入"],
+          ["周婷","异议应对","预算敏感客户","6","79","先共情，再说明保障优先级"],
+          ["陈立","社交破冰","企业主客户","10","92","保持专业可信，可增加案例化表达"],
+          ["王敏","人设塑造","高净值客户","7","88","加强长期服务和资产传承表达"]
+        ]))}
+      `;
+    }
+    function pageScript() {
+      return pageContentList("短视频脚本", "管理由AI生成并审核后的短视频脚本素材，供外勤拍摄使用。", "脚本库", [
+        ["30秒讲清医疗险作用","保险科普","已上架","04-15","2,318","486"],
+        ["养老规划客户故事","客户案例","已上架","04-14","1,892","325"],
+        ["重疾险常见误区","产品科普","审核中","04-13","1,204","186"],
+        ["增员邀约短视频脚本","团队招募","已上架","04-12","2,806","512"]
+      ], ["脚本总数","拍摄引用","本月上新","平均完播"], ["86","1,248","18","62%"], "脚本详情");
+    }
+    function pageProposal() {
+      const compareRows = [
+        ["张女士","养老年金A vs B","6","18分20秒",`<div class="table-actions"><button class="btn primary" onclick="openDrawer('对比结果', renderProposalResult())">查看结果</button><button class="btn">跟进</button></div>`],
+        ["王先生","重疾方案三版本","4","12分05秒",`<div class="table-actions"><button class="btn primary" onclick="openDrawer('对比结果', renderProposalResult())">查看结果</button><button class="btn" onclick="openModal('复制分享链接', renderShareLink('重疾方案三版本'))">分享</button></div>`],
+        ["赵女士","医疗险责任对比","2","5分48秒",`<div class="table-actions"><button class="btn primary" onclick="openDrawer('对比结果', renderProposalResult())">查看结果</button><button class="btn">导出</button></div>`]
+      ];
+      return `
+        ${pageHead("计划书对比", "支持不同产品、相同产品不同条件的计划书对比，生成图表、导出PDF/Excel并跟踪客户浏览动态。", `<button class="btn primary" onclick="openModal('选择对比产品', renderProposalSelect())">新建对比</button>`)}
+        <div class="grid cols-4">${[metric("对比计划书","128","primary","比"),metric("客户访问","3,286","success","访"),metric("高意向通知","42","danger","高"),metric("导出次数","516","warning","导")].join("")}</div>
+        ${section("产品选择", `<div class="grid cols-3">${["如意享养老年金","重疾保障计划","传家终身寿"].map(p=>`<div class="card metric"><div class="list-title">${p}</div><div class="list-meta"><span>在售</span><span>个险渠道</span><span>支持计划书计算</span></div><button class="btn primary" style="margin-top:14px">加入对比</button></div>`).join("")}</div>`)}
+        ${section("最近对比记录", table(["客户","对比产品","浏览次数","停留时长","操作"], compareRows))}
+      `;
+    }
+    function pageContentMgmt() {
+      return `
+        ${pageHead("内容库管理", "统一管理文章、海报、生日祝福、短视频脚本、话术等素材，支持分类分组、标签、上架和检索。", `<button class="btn primary" onclick="openModal('内容编辑', renderContentEditor())">新增内容</button><button class="btn" onclick="openModal('分类管理', renderCategoryPanel())">分类管理</button>`)}
+        <div class="grid cols-4">${[metric("素材总数","1,286","primary","素"),metric("已上架","986","success","上"),metric("待审核","42","warning","审"),metric("本月新增","128","info","新")].join("")}</div>
+        ${section("内容列表", table(["标题","分类","来源","作者","状态","更新时间"], rows.content.map(r=>[r[0],r[1],"AI生成","运营内勤",r[2],"04-15"])), `<input class="control" placeholder="快速检索">`)}
+      `;
+    }
+    function pagePublish() {
+      const approvalRows = [
+        ["重疾险配置误区说明","产品科普","AI生成","运营内勤","审核中","王主管","04-15 10:22",`<div class="table-actions"><button class="btn primary" onclick="openDrawer('内容审核', renderReviewPanel())">审核内容</button><button class="btn" onclick="openDrawer('内容详情', renderArticleDetail())">查看详情</button></div>`],
+        ["春季健康风险提示","健康资讯","导入文章","李明","通过","王主管","04-14 17:36",`<div class="table-actions"><button class="btn" onclick="openDrawer('内容详情', renderArticleDetail())">查看详情</button></div>`],
+        ["客户案例短文","客户案例","原创","周婷","驳回","王主管","04-13 09:10",`<div class="table-actions"><button class="btn primary" onclick="openDrawer('内容审核', renderReviewPanel())">重新审核</button><button class="btn" onclick="openDrawer('内容详情', renderArticleDetail())">查看详情</button></div>`]
+      ];
+      return `
+        ${pageHead("内容发布审批", "支持内容编辑排版、提交审核、审核意见记录和发布状态管理。", `<button class="btn primary" onclick="openModal('内容编辑排版', renderContentEditor())">新建发布</button>`)}
+        ${section("发布流程", `<div class="grid cols-4">${["内容编辑","合规审核","定时发布","数据回看"].map((x,i)=>`<div class="stage"><span class="tag">${i+1}</span><strong style="font-size:20px">${x}</strong><small>记录操作人与处理时间</small></div>`).join("")}</div>`)}
+        ${section("审批列表", table(["标题","分类","来源","作者","状态","审核人","创建时间","操作"], approvalRows))}
+      `;
+    }
+    function pagePlatformIntegration() {
+      const platformRows = [
+        ["统一客户平台", "已接入", "客户基础信息、标签、关系链", "856条", "10:30", `<div class="table-actions"><button class="btn primary" onclick="openDrawer('统一客户平台数据', renderPlatformDetail('统一客户平台'))">查看数据</button><button class="btn" onclick="showToast('统一客户平台同步任务已启动')">立即同步</button></div>`],
+        ["保单服务平台", "已接入", "保单状态、续期、保全、理赔进度", "624条", "10:18", `<div class="table-actions"><button class="btn primary" onclick="openDrawer('保单服务平台数据', renderPlatformDetail('保单服务平台'))">查看数据</button><button class="btn" onclick="showToast('保单服务平台同步任务已启动')">立即同步</button></div>`],
+        ["营销活动平台", "同步中", "活动报名、签到、触达结果", "508条", "10:05", `<div class="table-actions"><button class="btn primary" onclick="openDrawer('营销活动平台数据', renderPlatformDetail('营销活动平台'))">查看数据</button><button class="btn" onclick="showToast('营销活动平台同步任务已启动')">立即同步</button></div>`],
+        ["投保作业平台", "已接入", "投保进度、承保结果、回执状态", "498条", "09:56", `<div class="table-actions"><button class="btn primary" onclick="openDrawer('投保作业平台数据', renderPlatformDetail('投保作业平台'))">查看数据</button><button class="btn" onclick="showToast('投保作业平台同步任务已启动')">立即同步</button></div>`]
+      ];
+      const backflowRows = [
+        ["张女士", "统一客户平台", "家庭成员新增", "已回写客户360视图", "生成保障缺口分析", "成功"],
+        ["王先生", "保单服务平台", "保单周年日", "已进入提醒中心", "创建服务回访计划", "成功"],
+        ["赵女士", "营销活动平台", "健康讲座签到", "已进入访客管理", "标记高意向客户", "同步中"],
+        ["陈先生", "投保作业平台", "承保通过", "已同步保单状态", "更新客户经营看板", "成功"]
+      ];
+      return `
+        ${pageHead("四大平台对接", "集中展示展业系统与公司内部平台的数据同步、客户回传、业务状态和跨模块使用入口。", `<button class="btn primary" onclick="showToast('四大平台数据同步任务已启动')">同步数据</button><button class="btn" onclick="openDrawer('同步日志', renderPlatformSyncLog())">查看同步日志</button>`)}
+        <div class="grid cols-4">${[metric("接入平台","4个","primary","接"),metric("今日同步","2,486条","success","同"),metric("关联客户","1,238人","info","客"),metric("回传线索","86条","warning","线")].join("")}</div>
+        ${section("平台接入状态", table(["平台名称","对接状态","同步内容","今日回传","最近同步","操作"], platformRows))}
+        <div class="grid layout-16-8">
+          ${section("平台数据回传趋势", bars(["客户","保单","活动","投保","服务","提醒","看板"], [86,72,58,64,76,52,68]))}
+          ${section("平台转化贡献", `<div>${[
+            ["统一客户平台", 82, "462条", ""],
+            ["保单服务平台", 68, "318条", "success"],
+            ["营销活动平台", 52, "214条", "warning"],
+            ["投保作业平台", 44, "186条", "info"]
+          ].map(([name,pct,value,tone]) => `<div class="source-item"><div class="source-row"><span>${name}</span><strong>${value}</strong></div><div class="progress ${tone}"><span style="width:${pct}%"></span></div></div>`).join("")}</div>`)}
+        </div>
+        ${section("客户数据回传演示", table(["客户","来源平台","回传事件","展业系统展示位置","触发动作","状态"], backflowRows))}
+        ${section("跨模块使用入口", `<div class="grid cols-4">
+          <button class="btn primary" onclick="go('customerBoard')">客户经营看板</button>
+          <button class="btn" onclick="go('customer360')">客户360视图</button>
+          <button class="btn" onclick="go('plan')">工作计划</button>
+          <button class="btn" onclick="go('proposal')">计划书对比</button>
+        </div>`)}
+      `;
+    }
+    function pageConfig(title, subtitle, headers) {
+      const data = title.includes("早报")
+        ? [["04-16","财经与养老专题","内容库","07:30","启用"],["04-17","健康资讯精选","内容库","07:30","启用"],["04-18","保险服务案例","内容库","07:30","草稿"]]
+        : [["母亲节","05-10","提前3天","愿岁月温柔，保障常伴","启用"],["端午节","06-19","提前2天","安康顺遂，万事如意","启用"],["客户生日","生日当天","提前2天","专属生日祝福模板","启用"]];
+      return `${pageHead(title, subtitle, `<button class="btn primary" onclick="openModal('${title}', form(['${headers[0]}','${headers[1]}','${headers[2]}','${headers[3]}']))">新增配置</button>`)}${section(title + "列表", table(headers, data))}`;
+    }
+    function pageTeam() {
+      return `
+        ${pageHead("团队管理", "管理团队成员、主管视角、团队任务与客户经营状态。", `<button class="btn primary">新增成员</button><button class="btn">权限配置</button>`)}
+        <div class="grid cols-4">${[metric("团队成员","24","primary","人"),metric("客户总数","3,826","success","客"),metric("任务完成率","81%","warning","率"),metric("本月保费","386万","info","费")].join("")}</div>
+        ${section("团队成员数据", table(["姓名","角色","客户数","任务完成","拜访数","本月保费"], [["李明","代理人","386","28/32","16","68万"],["周婷","代理人","342","24/30","14","54万"],["陈立","代理人","298","21/27","12","47万"],["王主管","团队长","1,026","73/89","42","169万"]]))}
+      `;
+    }
+
+    function form(fields) {
+      return `<div class="form-grid">${fields.map(f=>`<div class="field"><label>${f}</label><input value="${sampleValue(f)}"></div>`).join("")}<div class="field" style="grid-column:1/-1"><label>备注</label><textarea>记录客户沟通重点和下一步安排。</textarea></div></div>`;
+    }
+    function sampleValue(f) {
+      if (f.includes("姓名")) return "张女士";
+      if (f.includes("手机号")) return "13800007821";
+      if (f.includes("公司")) return "XX保险";
+      if (f.includes("时间")) return "07:30";
+      if (f.includes("日期")) return "2026-04-16";
+      if (f.includes("标题")) return "养老规划专题早报";
+      return "";
+    }
+    function renderCardPreview() {
+      return `<div class="phone-preview"><div class="phone-screen"><div class="poster"><div><div style="font-size:24px;font-weight:800">李明</div><div>高级保险规划师</div></div><div>上海</div></div><div style="height:16px"></div><div class="grid cols-2">${metric("从业","8年","primary","年")}${metric("客户","386","success","客")}</div><p class="item-sub" style="margin-top:14px">专注家庭保障、养老规划与长期财富传承。</p><button class="btn primary" style="width:100%;margin-top:18px">一键联系</button></div></div>`;
+    }
+    function renderSharePanel() { return `${section("分享渠道", `<div class="grid cols-3"><button class="btn primary">微信客户</button><button class="btn">朋友圈</button><button class="btn">企业微信</button></div>`)}${section("访问数据", table(["渠道","访问","留资"], [["微信客户","582","42"],["朋友圈","1,204","86"],["企业微信","326","18"]]))}`; }
+    function renderShareLink(title) {
+      return `<div class="form-grid"><div class="field" style="grid-column:1/-1"><label>内容标题</label><input value="${title}"></div><div class="field" style="grid-column:1/-1"><label>分享链接</label><input value="https://demo.example.com/share/content/P20260415"></div><div class="actions" style="grid-column:1/-1"><button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="showToast('分享链接已复制')">复制链接</button></div></div>`;
+    }
+    function renderPosterEditor() {
+      return `<div class="grid cols-2">
+        <div class="form-grid">
+          <div class="field" style="grid-column:1/-1"><label>自定义文案</label><textarea>养老规划不是遥远的事，是给未来家庭现金流的一份确定性安排。</textarea></div>
+          <div class="field"><label>替换图片</label><input value="家庭养老规划场景图.jpg"></div>
+          <div class="field"><label>调整配色</label><select><option>蓝金</option><option>温暖橙绿</option><option>商务蓝灰</option></select></div>
+          <div class="field"><label>二维码</label><select><option>绑定智能名片</option><option>绑定活动报名页</option><option>绑定计划书链接</option></select></div>
+          <div class="field"><label>团队标识</label><input value="第一营业区"></div>
+        </div>
+        <div class="poster" style="min-height:360px">
+          <div><strong style="font-size:28px">养老规划</strong><div style="margin-top:8px">给未来现金流一份确定性</div></div>
+          <div>第一营业区<br>扫码联系专属顾问</div>
+        </div>
+      </div>`;
+    }
+    function renderPosterGenerationPanel() {
+      return `${section("生成方式", `<div class="grid cols-2"><button class="btn primary">对话式生成</button><button class="btn">从模板库选择</button></div>`)}${section("生成配置", `<div class="form-grid"><div class="field" style="grid-column:1/-1"><label>海报主题</label><input value="养老规划长期现金流"></div><div class="field"><label>场景</label><select><option>养老规划</option><option>重疾保障</option><option>子女教育</option><option>活动邀约</option></select></div><div class="field"><label>风格</label><select><option>专业温暖</option><option>高端商务</option><option>清新简洁</option></select></div><div class="field" style="grid-column:1/-1"><label>文案要求</label><textarea>面向高净值家庭客户，突出长期现金流、家庭责任和风险保障。</textarea></div><div class="actions" style="grid-column:1/-1"><button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="showToast('AI海报已生成草稿')">生成草稿</button></div></div>`)}`;
+    }
+    function renderPosterPreview() {
+      return `${section("海报预览", `<div class="poster" style="height:520px"><div><strong style="font-size:34px">养老规划</strong><div style="margin-top:10px">给未来现金流一份确定性</div></div><div>长期现金流 · 家庭责任 · 风险保障<br>第一营业区</div></div>`)}${section("预览操作", `<div class="grid cols-4"><button class="btn primary">高清下载</button><button class="btn">添加二维码</button><button class="btn">植入团队标识</button><button class="btn">分享到朋友圈</button></div>`)}`;
+    }
+    function renderPosterSharePanel() {
+      return `${section("分享渠道", `<div class="grid cols-3"><button class="btn primary">微信客户</button><button class="btn">朋友圈</button><button class="btn">企业微信</button></div>`)}${section("分享设置", table(["项目","配置"], [["二维码","智能名片链接"],["团队标识","第一营业区"],["格式","高清PNG"],["合规审核","通过后分享"]]))}`;
+    }
+    function renderPosterAuditPanel() {
+      return `${section("自动审核结果", table(["审核项","结果","说明"], [["收益承诺","通过","未出现保证收益表述"],["风险提示","待补充","建议增加保险责任以合同为准"],["品牌规范","通过","团队标识使用合规"],["素材版权","通过","图片来自授权模板库"]]))}${section("处理建议", `<textarea class="control" style="width:100%;height:100px">补充风险提示：具体责任、费用和收益以保险合同及产品条款为准。</textarea><div style="height:12px"></div><button class="btn primary">提交复审</button>`)}`;
+    }
+    function renderCoachScenarioForm(name = "痛点挖掘") {
+      return `<div class="form-grid">
+        <div class="field"><label>场景名称</label><input value="${name}"></div>
+        <div class="field"><label>适用客户画像</label><select><option>新婚家庭</option><option>企业主客户</option><option>宝妈客户</option><option>预算敏感客户</option></select></div>
+        <div class="field"><label>训练目标</label><input value="识别客户真实保障需求"></div>
+        <div class="field"><label>难度等级</label><select><option>初级</option><option>中级</option><option>高级</option></select></div>
+        <div class="field" style="grid-column:1/-1"><label>场景描述</label><textarea>客户对保险有基础了解，但尚未形成明确需求，需要代理人通过对话挖掘家庭责任、健康风险和预算边界。</textarea></div>
+        <div class="field" style="grid-column:1/-1"><label>推荐话术方向</label><textarea>先通过家庭成员和责任问题建立上下文，再围绕风险优先级、预算弹性和下一步行动给出建议。</textarea></div>
+        <div class="actions" style="grid-column:1/-1"><button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="showToast('陪练场景配置已保存')">保存配置</button></div>
+      </div>`;
+    }
+    function renderCoachAssessmentConfig() {
+      return `${section("评估维度配置", table(["维度","权重","评分说明"], [["开场破冰","20%","自然建立关系，降低客户防备"],["需求挖掘","30%","开放式问题、追问质量、需求完整度"],["异议处理","25%","共情、解释、行动建议"],["合规表达","25%","避免夸大承诺，补充风险提示"]]))}${section("训练报告输出", `<div class="grid cols-3"><button class="btn primary">按个人输出</button><button class="btn">按团队输出</button><button class="btn">导出评估明细</button></div>`)}`;
+    }
+    function renderCoachScriptAdvice() {
+      return `${section("AI话术建议", table(["场景","建议话术","适用阶段"], [["社交破冰","最近家庭保障规划关注度比较高，可以先从家庭责任和现金流安全聊起。","初次沟通"],["痛点挖掘","如果家庭收入中断半年，现有储备能否覆盖房贷、教育和日常支出？","需求分析"],["异议应对","预算确实需要控制，我们可以先按风险优先级排序，把最核心的保障放在前面。","方案沟通"]]))}`;
+    }
+    function renderArticleDetail() { return `${section("内容预览", `<h2 style="margin-bottom:10px">养老规划的三个关键账户</h2><p class="item-sub">从现金流、健康风险和长期领取三个角度，帮助客户理解养老规划的配置顺序。</p><div style="height:14px"></div><div class="poster"><strong style="font-size:24px">养老规划专题</strong><span>长期现金流 · 健康保障 · 家庭责任</span></div>`)}${section("传播数据", table(["指标","数值"], [["阅读量","12,408"],["转发量","1,236"],["平均停留","82秒"],["线索回流","68"]]))}`; }
+    function renderVisitorTrace() { return `${section("访客轨迹", timeline([["09:18","名片","微信访客A","浏览智能名片","已完成"],["09:22","文章","微信访客A","阅读养老规划文章","已完成"],["09:31","方案","微信访客A","打开计划书对比页","进行中"]]))}`; }
+    function profileField(label, value) {
+      const editor = String(value).length > 12 || ["家庭结构", "关注点", "健康状况", "健康关注", "配偶", "子女", "父母", "家庭责任"].includes(label)
+        ? `<textarea>${value}</textarea>`
+        : `<input value="${value}">`;
+      return `<div class="profile-field"><label>${label}</label>${customerProfileEditing ? editor : `<span>${value}</span>`}</div>`;
+    }
+    function profileBlock(title, fields, full = false) {
+      return `
+        <div class="profile-block ${full ? "full" : ""}">
+          <div class="profile-block-title"><span>${title}</span></div>
+          <div class="profile-fields">${fields.map(([label, value]) => profileField(label, value)).join("")}</div>
+        </div>
+      `;
+    }
+    function renderCustomerProfileInfo() {
+      return `
+        <div class="profile-grid ${customerProfileEditing ? "is-editing" : ""}">
+          ${profileBlock("个人基础信息", [["姓名","张女士"],["年龄","42岁"],["职业","企业管理者"],["家庭结构","夫妻二人，育有一子一女"],["联系方式","138****7821"],["关注点","养老规划、子女教育、重疾保障"]], true)}
+          ${profileBlock("个人健康信息", [["健康状况","亚健康，血压偏高"],["既往病史","无重大疾病史"],["体检时间","2026-03-18"],["健康关注","心脑血管、重疾保障"]])}
+          ${profileBlock("资产信息", [["家庭年收入","86万"],["家庭总资产","520万"],["家庭负债","住房贷款168万"],["可配置预算","年缴8-12万"]])}
+          ${profileBlock("证件信息", [["证件类型","居民身份证"],["证件号码","310***********218"],["证件有效期","2034-08-16"],["实名状态","已认证"]])}
+          ${renderFamilyRelationManager()}
+        </div>
+      `;
+    }
+
+    function familyField(index, key, label, value, multiline = false) {
+      if (editingFamilyMemberIndex === index) {
+        return `<div class="family-field"><label>${label}</label>${multiline ? `<textarea data-family-key="${key}">${value}</textarea>` : `<input data-family-key="${key}" value="${value}">`}</div>`;
+      }
+      return `<div class="family-field"><label>${label}</label><span>${value}</span></div>`;
+    }
+
+    function renderFamilyRelationManager() {
+      return `
+        <div class="profile-block full">
+          <div class="profile-block-title">
+            <span>家庭信息</span>
+            <button class="btn primary" onclick="addFamilyMember()">添加成员</button>
+          </div>
+          <div class="family-toolbar">
+            <span class="family-summary">关系链维护：共 ${familyMembers.length} 位家庭成员，可编辑成员信息、保障情况和关系备注。</span>
+          </div>
+          <div class="family-list">
+            ${familyMembers.map((m, index) => `
+              <div class="family-member" data-family-index="${index}">
+                <div>
+                  <div class="family-member-head">
+                    <span class="family-name">${m.name || "新成员"}</span>
+                    <span class="tag">${m.relation || "关系待补充"}</span>
+                  </div>
+                  <div class="family-fields">
+                    ${familyField(index, "relation", "关系", m.relation)}
+                    ${familyField(index, "name", "姓名", m.name)}
+                    ${familyField(index, "age", "年龄", m.age)}
+                    ${familyField(index, "occupation", "职业/身份", m.occupation)}
+                    ${familyField(index, "protection", "已备保障", m.protection, true)}
+                    ${familyField(index, "note", "关系备注", m.note, true)}
+                  </div>
+                </div>
+                <div class="family-actions">
+                  ${editingFamilyMemberIndex === index
+                    ? `<button class="btn primary" onclick="saveFamilyMember(${index})">保存</button><button class="btn" onclick="cancelFamilyEdit()">取消</button>`
+                    : `<button class="btn" onclick="editFamilyMember(${index})">编辑</button><button class="btn" onclick="deleteFamilyMember(${index})">删除</button>`}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function refreshCustomer360() {
+      go("customer360");
+    }
+
+    function addFamilyMember() {
+      familyMembers.push({ relation: "关系", name: "新成员", age: "", occupation: "", protection: "", note: "" });
+      editingFamilyMemberIndex = familyMembers.length - 1;
+      refreshCustomer360();
+    }
+
+    function editFamilyMember(index) {
+      editingFamilyMemberIndex = index;
+      refreshCustomer360();
+    }
+
+    function saveFamilyMember(index) {
+      const node = document.querySelector(`[data-family-index="${index}"]`);
+      if (node) {
+        node.querySelectorAll("[data-family-key]").forEach(input => {
+          familyMembers[index][input.dataset.familyKey] = input.value;
+        });
+      }
+      editingFamilyMemberIndex = -1;
+      refreshCustomer360();
+    }
+
+    function cancelFamilyEdit() {
+      editingFamilyMemberIndex = -1;
+      refreshCustomer360();
+    }
+
+    function deleteFamilyMember(index) {
+      familyMembers.splice(index, 1);
+      if (editingFamilyMemberIndex === index) editingFamilyMemberIndex = -1;
+      refreshCustomer360();
+    }
+    function renderFamilyGapAnalysis() {
+      return `
+        ${section("家庭保障概览", `<div class="grid cols-4">
+          ${metric("家庭成员","4人","primary","家")}
+          ${metric("年收入","86万","success","收")}
+          ${metric("已有保障","138万","info","保")}
+          ${metric("综合缺口","226万","danger","缺")}
+        </div>`)}
+        ${section("成员保障缺口", table(["家庭成员","角色","已备保障","建议保障","缺口","优先级"], [
+          ["张女士","本人 / 家庭核心收入","重疾50万，医疗200万","重疾100万，医疗300万，养老年金补充","62万","高"],
+          ["王先生","配偶 / 共同收入","寿险80万，医疗200万","寿险150万，重疾80万","70万","高"],
+          ["王小雨","子女 / 教育金规划","少儿重疾30万","教育金46万，少儿医疗补充","46万","中"],
+          ["张母","赡养对象","基础医保","百万医疗，长期护理保障","48万","中"]
+        ]))}
+        ${section("缺口分析结论", `<div class="list">
+          <div class="list-item"><div><div class="list-title">健康保障缺口集中在家庭核心收入成员</div><div class="list-meta"><span>建议优先补足张女士与王先生的重疾、医疗和寿险责任</span></div></div><span class="tag danger">优先处理</span></div>
+          <div class="list-item"><div><div class="list-title">养老储备存在长期现金流缺口</div><div class="list-meta"><span>可通过年金类产品建立60岁后稳定领取账户</span></div></div><span class="tag warning">重点规划</span></div>
+          <div class="list-item"><div><div class="list-title">子女教育金目标明确但储备不足</div><div class="list-meta"><span>建议按高中、大学两个阶段拆分储备计划</span></div></div><span class="tag info">持续跟进</span></div>
+        </div>`)}
+        ${section("建议配置路径", table(["顺序","配置方向","建议动作","关联工具"], [
+          ["1","家庭核心保障","补足夫妻双方重疾、医疗、寿险缺口","计划书对比"],
+          ["2","养老现金流","测算退休后月度领取缺口并形成养老方案","智能问答 / 计划书"],
+          ["3","教育金储备","按子女年龄设置阶段性目标和缴费计划","工作计划"],
+          ["4","服务跟进","生成下次沟通计划，记录客户反馈","提醒中心"]
+        ]), `<button class="btn primary" onclick="openModal('新建计划', renderPlanForm())">安排后续沟通</button><button class="btn">生成分析摘要</button>`)}
+      `;
+    }
+    function renderCustomerForm() { return form(["姓名","性别","手机号","证件类型","证件号码","微信OpenID","微信昵称","出生日期","来源","客户等级"]); }
+    function renderMergePanel() { return `${section("候选客户", table(["客户","电话","来源","匹配项"], [["张女士","138****7821","智能名片","手机号"],["微信访客A","-","微信留资","微信OpenID"]]))}<button class="btn primary">确认合并</button>`; }
+    function renderPlanForm() { return form(["计划类型","日期","时间","关联客户","计划内容","提前提醒"]); }
+    function renderStationReminders() {
+      const items = [
+        ["达", "高频浏览方案对比页，建议主动联系", "陈军", "已过期", "触达建议", "陈军", "46岁"],
+        ["达", "连续3天阅读重疾险文章，有购买意向", "刘洋", "已过期", "跟进", "刘洋", "39岁"],
+        ["醒", "3天回访计划", "张伟", "今天", "跟进", "张伟", "41岁"],
+        ["生", "客户生日（后天 04-09）", "李华", "明天", "生日提醒", "李华", "35岁"],
+        ["生", "客户子女生日（明天 04-09，5岁）", "小明", "明天", "生日提醒", "小明", "5岁"]
+      ];
+      return `
+        <div class="station-reminders">
+          <div class="station-top">
+            <strong>站内提醒</strong>
+            <button class="btn primary" onclick="goReminderCenter()">全部提醒</button>
+          </div>
+          <div class="station-items">
+            ${items.map(([icon, title, name, time, type, customer, age]) => `
+              <div class="station-card">
+                <span class="station-ico">${icon}</span>
+                <div>
+                  <div class="station-title">${title}</div>
+                  <div class="station-meta"><span>${name}</span><span>${time}</span></div>
+                </div>
+                <button class="station-action" onclick="openModal('处理提醒', renderReminderProcess('${type}', '${customer}', '${age}'))">立即处理</button>
+              </div>
+            `).join("")}
+          </div>
+          <div class="station-footer"><button class="btn text" onclick="goReminderCenter()">查看全部 14 条提醒</button></div>
+        </div>
+      `;
+    }
+    function goReminderCenter() {
+      closeModal();
+      go("reminders");
+    }
+    function renderReminderProcess(type = "生日提醒", customer = "张女士", age = "42岁") {
+      return `
+        <div class="reminder-process">
+          <div class="reminder-card">
+            <span class="tag warning">${type}</span>
+            <strong style="margin-left:10px">${customer}</strong>
+            <span class="item-sub" style="display:inline;margin-left:6px">${age}</span>
+            <div class="item-sub" style="margin-top:8px">客户生日（后天 04-09）</div>
+          </div>
+          <div class="process-stepper">
+            <div class="process-step active"><span class="step-index">1</span><span>发短信</span></div>
+            <div class="process-step"><span class="step-index">2</span><span>后续计划</span></div>
+            <div class="process-step"><span class="step-index">3</span><span>完成确认</span></div>
+          </div>
+          <div class="filters" style="justify-content:flex-start">
+            <label><input type="radio" checked> 立即复制</label>
+            <label><input type="radio"> 预约发送</label>
+            <label><input type="radio"> 不发送</label>
+          </div>
+          <div class="grid cols-2">
+            <div>
+              <div class="list-title" style="margin-bottom:10px">生日祝福模板（5）</div>
+              <div class="template-list">
+                <div class="template-card">{客户姓名}您好，今天是您的生日，祝您生日快乐！事业有成，家庭幸福！</div>
+                <div class="template-card">祝{客户姓名}生日快乐！身体健康，万事如意！</div>
+                <div class="template-card">{客户姓名}，{客户年龄}岁生日快乐！愿新的一岁一切顺遂，心想事成！</div>
+                <div class="template-card">亲爱的{客户姓名}，在{今天日期}这个特别的日子，送上最诚挚的生日祝福！</div>
+                <div class="template-card">{客户姓名}您好！生日是崭新的起点，祝您在新的一岁事业更上一层楼！</div>
+              </div>
+            </div>
+            <div>
+              <div class="list-title" style="margin-bottom:10px">编辑话术</div>
+              <textarea class="control" style="width:100%;height:116px">点击左侧模板开始编辑，或直接输入话术</textarea>
+              <div class="list-meta" style="margin:10px 0"><span>可用变量（点击插入）：</span><span class="tag">{客户姓名}</span><span class="tag">{客户年龄}</span><span class="tag">{今天日期}</span></div>
+              <div class="list-title" style="margin-bottom:8px">短信预览</div>
+              <div class="sms-preview">
+                <div class="list-meta"><strong>XX保险 · ${customer}</strong><span>2026-04-14</span></div>
+                <div class="sms-box">选择或输入话术后，将在此预览客户收到的短信。</div>
+              </div>
+              <div class="actions" style="justify-content:flex-start;margin-top:12px">
+                <button class="btn primary">保存为新模板</button>
+                <button class="btn success">复制（已替换变量）</button>
+              </div>
+              <div class="item-sub" style="margin-top:10px">当前分组：成人（18-59）</div>
+            </div>
+          </div>
+          <div class="actions" style="border-top:1px solid var(--border-soft);padding-top:14px">
+            <button class="btn" onclick="closeModal()">取消</button>
+            <button class="btn primary">下一步</button>
+          </div>
+        </div>
+      `;
+    }
+    function renderIgnoreReminder(title) {
+      return `<div class="form-grid"><div class="field" style="grid-column:1/-1"><label>提醒事项</label><input value="${title}"></div><div class="field"><label>忽略原因</label><select><option>客户暂不需要</option><option>已线下处理</option><option>重复提醒</option><option>其他</option></select></div><div class="field"><label>下次提醒</label><input value="不再提醒"></div><div class="field" style="grid-column:1/-1"><label>备注</label><textarea>记录忽略原因，便于后续客户经营追踪。</textarea></div><div class="actions" style="grid-column:1/-1"><button class="btn" onclick="closeModal()">取消</button><button class="btn primary">确认忽略</button></div></div>`;
+    }
+    function renderReminderDrawer() { return renderReminderProcess("生日提醒", "张女士", "42岁"); }
+    function renderAiCompanion() { return `${pageAI("智伴AI随身管家", "支持语音文字双输入与全域意图识别，自动匹配智能应用。", ["产品查询","客户跟进建议","生成朋友圈文案","计划书解读"])}`; }
+    function renderApplicationData() {
+      return `
+        ${section("投保作业总览", `<div class="grid cols-4">${[
+          metric("今日投保","18件","primary","投"),
+          metric("承保通过","11件","success","承"),
+          metric("待回执","5件","warning","回"),
+          metric("异常待处理","2件","danger","异")
+        ].join("")}</div>`)}
+        ${section("投保进度明细", table(["客户","产品方案","投保阶段","资料状态","下一步动作"], [
+          ["陈先生","重疾保障计划","承保通过","已同步","更新客户保单"],
+          ["钱先生","传家终身寿","待回执","待签收","发送回执提醒"],
+          ["张女士","如意享养老年金","待承保","已提交","跟进核保结果"],
+          ["王先生","医疗保障方案","异常待处理","待补充","补充健康告知"]
+        ]))}
+        ${section("与展业系统联动", list([
+          "承保通过后自动更新客户360视图",
+          "待回执客户进入提醒中心生成待办",
+          "异常件同步到工作计划安排资料补充",
+          "投保进度汇总进入客户经营看板统计"
+        ]))}
+      `;
+    }
+    function renderPlatformDetail(platform) {
+      const data = {
+        "统一客户平台": [
+          ["张女士", "客户标签", "养老规划、高净值、家庭保障", "客户360视图"],
+          ["王先生", "关系链", "配偶、子女、父母信息已更新", "客户管理"],
+          ["赵女士", "客户等级", "潜在客户升为意向客户", "客户经营看板"]
+        ],
+        "保单服务平台": [
+          ["王先生", "保单周年日", "04-18 到期服务", "提醒中心"],
+          ["陈先生", "续期状态", "本月待续期", "工作计划"],
+          ["张女士", "理赔记录", "近一年无理赔", "客户360视图"]
+        ],
+        "营销活动平台": [
+          ["赵女士", "活动签到", "健康讲座已签到", "访客管理"],
+          ["匿名访客", "页面停留", "养老专题停留 2分08秒", "客户经营看板"],
+          ["王女士", "内容收藏", "重疾科普已收藏", "访客轨迹"]
+        ],
+        "投保作业平台": [
+          ["陈先生", "承保结果", "承保通过", "客户管理"],
+          ["钱先生", "投保进度", "待回执", "提醒中心"],
+          ["张女士", "方案状态", "计划书待确认", "计划书对比"]
+        ]
+      };
+      return `${section("数据摘要", table(["客户","数据类型","回传内容","展示位置"], data[platform] || data["统一客户平台"]))}${section("数据使用", list(["同步后进入客户经营看板统计", "客户360视图展示最新客户资料", "提醒中心生成待办提醒", "工作计划可引用回传事件安排跟进"]))}`;
+    }
+    function renderPlatformSyncLog() {
+      return `${section("最近同步记录", table(["时间","平台","数据类型","成功","异常","处理状态"], [
+        ["10:30","统一客户平台","客户基础信息","856","0","成功"],
+        ["10:18","保单服务平台","保单与续期数据","624","2","待校验"],
+        ["10:05","营销活动平台","活动行为数据","508","0","同步中"],
+        ["09:56","投保作业平台","投保作业状态","498","0","成功"]
+      ]))}`;
+    }
+    function renderGenericDetail(title) { return `${section(title, `<p class="item-sub">展示该业务对象的详细信息、行为记录、关联客户与下一步操作。</p>`)}${section("操作记录", timeline([["10:20","查看","系统","打开详情页","已完成"],["10:24","处理","代理人","发起跟进动作","进行中"]]))}`; }
+    function renderCreationForm() { return form(["素材类型","主题","目标客户","语气风格","使用场景","合规审核"]); }
+    function renderProposalSelect() { return `${section("选择产品", table(["产品","渠道","状态","操作"], [["如意享养老年金","个险","已上架","加入"],["传家终身寿","银保","已上架","加入"],["重疾保障计划","个险","已上架","加入"]]))}`; }
+    function renderProposalResult() { return `${section("对比结果", table(["维度","产品A","产品B","差异说明"], [["年缴保费","￥30,000","￥30,000","相同预算"],["领取方式","60岁起年领","65岁起年领","领取时间不同"],["现金价值","第8年回本","第7年回本","产品B更早"]]))}${section("客户浏览动态", list(["张女士查看结果 6 次","单次最长停留 8分20秒","重点查看现金价值曲线"]))}`; }
+    function renderContentEditor() { return form(["标题","分类","内容来源","作者","标签","发布渠道"]); }
+    function renderCategoryPanel() { return `${section("分类管理", table(["分类","素材数","状态"], [["保险科普","326","启用"],["产品推广","218","启用"],["客户案例","126","启用"],["节日祝福","84","启用"]]))}`; }
+    function renderReviewPanel() { return `${section("审核内容", `<h2>重疾险配置误区说明</h2><p class="item-sub">请审核正文、配图和风险提示是否符合发布要求。</p>`)}${section("审核意见", `<textarea class="control" style="width:100%;height:110px">内容表达清晰，风险提示已补充。</textarea><div style="height:12px"></div><button class="btn primary">审核通过</button><button class="btn">退回修改</button>`)}`; }
+
+    function openDrawer(title, html) {
+      document.getElementById("drawerTitle").textContent = title;
+      document.getElementById("drawerBody").innerHTML = html;
+      document.getElementById("drawer").classList.add("open");
+    }
+    function closeDrawer() { document.getElementById("drawer").classList.remove("open"); }
+    function openModal(title, html) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = html;
+      document.getElementById("modal").classList.add("open");
+    }
+    function closeModal() { document.getElementById("modal").classList.remove("open"); }
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("open");
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => toast.classList.remove("open"), 1800);
+    }
+
+    const start = location.hash ? location.hash.slice(1) : "dashboard";
+    initSidebar();
+    go(pages[start] ? start : "dashboard");
+  </script>
+<script src="../bridge.js" data-navigate="go"></script>
+</body>
+</html>

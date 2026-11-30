@@ -2,7 +2,7 @@
   "meta": {
     "id": "zh-resume-master",
     "version": "v3",
-    "updatedAt": "2026-11-11",
+    "updatedAt": "2026-11-30",
     "source": "张慧_AI产品经理_简历.md",
     "notes": "职业事实以最新简历及用户明确补充信息为依据；GrooveLog沿用用户确认保留的现有个人项目内容。"
   },
@@ -197,6 +197,40 @@
           }
         ],
         "href": "./cases/compliance-agent.html"
+      },
+      {
+        "id": "life-insurance-sales",
+        "name": "寿险智能展业平台",
+        "shortName": "寿险智能展业平台",
+        "role": "AI 功能产品设计与智能体搭建",
+        "status": "试点／验证中",
+        "period": {
+          "display": "",
+          "raw": ""
+        },
+        "question": "AI 能力如何融入代理人的展业流程？",
+        "responsibility": "负责平台 AI 部分的功能产品设计，基于低代码平台搭建智能体，并将其嵌入展业系统，衔接代理人的客户沟通、内容准备与销售支持任务。",
+        "background": "面向寿险代理人的日常展业与客户经营。平台连接内容触达、客户信息管理、跟进计划与销售支持，AI 功能围绕产品知识查询、客户需求整理、营销素材生成和销售训练提供辅助。",
+        "highlights": [
+          "AI 功能产品设计：围绕智能问答、智能保顾、智能创作与智能陪练，设计功能流程和页面交互，明确业务信息如何输入、AI 结果如何展示，以及与后续业务操作的衔接。",
+          "低代码智能体搭建：基于低代码平台搭建智能体，将 AI 功能的产品方案转化为可嵌入展业场景的应用能力。",
+          "展业系统嵌入：将智能体嵌入展业系统，在代理人原有的业务操作中提供 AI 辅助。项目目前处于试点／验证阶段。"
+        ],
+        "results": [],
+        "layers": [
+          {
+            "id": "decision",
+            "title": "AI 功能产品设计",
+            "text": "围绕代理人的具体任务设计 AI 功能与交互：智能问答支持产品与专业知识查询；智能保顾将客户描述整理为 KYC 字段，衔接保障需求分析；智能创作支持营销素材准备；智能陪练围绕破冰、需求挖掘与异议应对组织训练。原型同时展示意图管理和陪练管理等配置页面。"
+          },
+          {
+            "id": "solution",
+            "title": "低代码智能体搭建与系统嵌入",
+            "text": "在功能与交互方案的基础上，使用低代码平台搭建智能体，并将其嵌入展业系统，使 AI 能力能够在业务页面中被使用。我的工作覆盖从 AI 功能产品设计、智能体搭建到系统嵌入的衔接。"
+          }
+        ],
+        "metrics": [],
+        "href": "./cases/life-insurance-sales.html"
       }
     ],
     "skills": {
@@ -267,19 +301,80 @@
   "display": {
     "website": {
       "heroHeadline": "做toB AI产品，先沉入业务场景。",
-      "heroSummary": "我做 ToB AI 产品，负责已上线的车险 AI 客服核心模块，也主导保险合规审查产品定义与 POC。习惯先理清业务规则，再设计流程，用反馈和评测继续迭代。",
+      "heroSummary": "我做 ToB AI 产品，负责已上线的车险 AI 客服核心模块、保险合规审查产品定义与 POC，以及寿险智能展业平台的 AI 功能设计与智能体搭建。习惯先理清业务规则，再设计流程，用反馈和评测继续迭代。",
       "projectOrder": [
         "car-insurance-service",
-        "compliance-agent"
+        "compliance-agent",
+        "life-insurance-sales"
       ],
       "personalProjectOrder": [
         "groovelog"
       ],
-      "notes": "抽丝剥茧·业务手记；招聘为主，兼顾个人表达。"
+      "notes": "抽丝剥茧·业务手记；招聘为主，兼顾个人表达。",
+      "prototypes": {
+        "car-insurance-service": {
+          "name": "车险 AI 客服平台",
+          "intro": "可以切换会话、编辑意图与 SOP，或进入质检任务查看规则。页面内的数据与反馈用于演示交互。",
+          "alt": "车险 AI 客服坐席工作台：左侧会话列表、中间对话、右侧 AI 待回复与客户信息",
+          "modules": [
+            {
+              "id": "seat",
+              "label": "坐席工作台",
+              "guide": "试着选择左侧会话，再查看 AI 待回复和客户信息。"
+            },
+            {
+              "id": "intent",
+              "label": "意图管理",
+              "guide": "选择一个意图，查看示例、槽位与处理方式。"
+            },
+            {
+              "id": "sop",
+              "label": "SOP 流程",
+              "guide": "查看 SOP 节点配置，理解从意图到业务执行的流程。"
+            },
+            {
+              "id": "qctask",
+              "label": "AI 质检",
+              "guide": "进入质检任务，查看规则配置与会话试跑。"
+            }
+          ]
+        },
+        "life-insurance-sales": {
+          "name": "寿险智能展业平台",
+          "intro": "从智能保顾的客户信息采集与 KYC 填表开始，也可以查看意图配置、智能创作与陪练管理。原型中的客户、评分及业务数据均为演示内容。",
+          "alt": "寿险智能展业平台的智能保顾页面：客户描述、AI 识别结果与 KYC 表单",
+          "modules": [
+            {
+              "id": "aiAdvisor",
+              "label": "智能保顾",
+              "guide": "输入客户描述，体验 AI 识别填表，再查看 KYC 字段与方案衔接。"
+            },
+            {
+              "id": "intentMgmt",
+              "label": "意图管理",
+              "guide": "切换意图配置，查看展业问题与智能应用的路由关系。"
+            },
+            {
+              "id": "creation",
+              "label": "智能创作",
+              "guide": "查看海报生成、编辑预览以及内容审核的交互流程。"
+            },
+            {
+              "id": "coachMgmt",
+              "label": "陪练管理",
+              "guide": "打开场景配置，查看训练目标、话术建议与评估维度。"
+            }
+          ]
+        }
+      }
     },
     "pdf": {
       "theme": "professional-clean",
-      "pageSize": "A4"
+      "pageSize": "A4",
+      "projectOrder": [
+        "car-insurance-service",
+        "compliance-agent"
+      ]
     }
   },
   "publish": {
