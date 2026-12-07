@@ -74,6 +74,10 @@ a:hover .arrow { transform: translate(2px, -2px); }
 .case-results strong { color: var(--blue); font-size: 32px; font-weight: 600; line-height: 1.4; }
 .case-results span { font-size: 13px; color: var(--muted); }
 .result-context { color: var(--muted); font-size: 15px; margin-top: 28px; }
+.roadmap-figure { margin-top: 24px; }
+.roadmap-figure > a { display: block; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: var(--white); cursor: zoom-in; }
+.roadmap-figure img { display: block; width: 100%; height: auto; }
+.roadmap-figure figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; margin-top: 10px; color: var(--muted); font-size: 12px; }
 .external-project { display: inline-block; margin-top: 24px; color: var(--blue); }
 .next-case { margin-top: 40px; padding: 28px 0 42px; display: flex; justify-content: space-between; align-items: baseline; gap: 25px; border-top: 1px solid var(--line); }
 .next-case > span { font-size: 13px; color: var(--muted); }

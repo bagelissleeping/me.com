@@ -123,7 +123,8 @@ function caseBody(project) {
     const scheme = `<dl class="review-scheme"><div><dt>审查目标</dt><dd>明确材料中需要检查的内容与风险。</dd></div><div><dt>判定规则</dt><dd>记录风险分级规则及判定依据。</dd></div><div><dt>处置建议</dt><dd>输出修改建议，支持后续复检。</dd></div></dl>`;
     const flow = workflow([['规则录入', '生成结构化审查方案'], ['人工确认', '确认关键风险分级'], ['检索与审查', '匹配规则、判断风险'], ['复检报告', '检查修改与输出结果']]);
     const results = `<div class="case-results"><p><strong>${e(project.metrics[2].value)}</strong><span>审查准确率</span></p><p><strong>30 分钟内</strong><span>单份材料审查时间<br>此前需要 1-2 小时</span></p></div><p class="result-context reading-width">方案在 3 家以上保险行业客户的 POC 演示中获得业务认可，目前进入客户试点与合作推广阶段。</p>`;
-    return chapter(chapters[0], 'compliance-decision', scheme) + chapter(chapters[1], 'compliance-solution', flow) + chapter(chapters[2], 'compliance-evaluation', results);
+    const roadmap = `<section class="case-section" id="compliance-roadmap" aria-labelledby="roadmap-title"><h2 id="roadmap-title">产品演进路线</h2><figure class="roadmap-figure"><a href="../assets/projects/compliance-agent-roadmap.png" target="_blank" rel="noopener" aria-label="放大查看审查 Agent 产品路线图（新标签页）"><img src="../assets/projects/compliance-agent-roadmap.png" width="6249" height="5309" loading="lazy" alt="审查 Agent 产品路线图：从 V0 规则直接注入、V1 方案与规则库、V2 评测驱动优化，演进至 V3 平台化匹配与 V4 规则自进化。"></a><figcaption><span>V3、V4 为后续演进规划。</span><span>点击图片查看原图</span></figcaption></figure></section>`;
+    return chapter(chapters[0], 'compliance-decision', scheme) + chapter(chapters[1], 'compliance-solution', flow) + chapter(chapters[2], 'compliance-evaluation', results) + roadmap;
   }
   if (project.id === 'life-insurance-sales') {
     return chapter(chapters[0], 'life-insurance-sales-decision', prototypeShowcase(project)) + chapter(chapters[1], 'life-insurance-sales-solution');
@@ -159,7 +160,7 @@ function main() {
   write(resolve(ROOT, 'myresume/index.html'), homePage());
   allProjects.forEach(project => write(resolve(ROOT, 'myresume/cases', `${project.id}.html`), casePage(project)));
   execFileSync(process.execPath, [resolve(ROOT, 'scripts/build-resume.mjs'), 'v2-pm'], { stdio: 'inherit' });
-  const publishFiles = ['index.html', 'assets/resume.json', 'PDF/resume-v2-pm.pdf', 'myresume/index.html', 'myresume/app.js', 'myresume/styles.css', 'myresume/prototypes/bridge.js', ...Object.keys(website.prototypes).flatMap(id => [`myresume/prototypes/${id}/index.html`, `myresume/assets/prototypes/${id}.png`]), 'v2-pm/index.html', 'v2-pm/styles.css', 'v2-pm/script.js', 'v2-pm/smart-print.js', ...allProjects.map(project => `myresume/cases/${project.id}.html`)];
+  const publishFiles = ['index.html', 'assets/resume.json', 'PDF/resume-v2-pm.pdf', 'myresume/index.html', 'myresume/app.js', 'myresume/styles.css', 'myresume/assets/projects/compliance-agent-roadmap.png', 'myresume/prototypes/bridge.js', ...Object.keys(website.prototypes).flatMap(id => [`myresume/prototypes/${id}/index.html`, `myresume/assets/prototypes/${id}.png`]), 'v2-pm/index.html', 'v2-pm/styles.css', 'v2-pm/script.js', 'v2-pm/smart-print.js', ...allProjects.map(project => `myresume/cases/${project.id}.html`)];
   publishFiles.forEach(copy);
   write(resolve(OUTPUT_DIR, '.nojekyll'), '');
   console.log(`站点已生成到 ${OUTPUT_DIR}（${publishFiles.length} 个发布文件）`);
